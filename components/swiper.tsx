@@ -1,42 +1,26 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React from "react";
+import Image from "next/image";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { EffectCards } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/effect-cards";
-import card from "@/public/images/card.png";
-import Image from "next/image";
-import cardSmall from "@/public/images/cardsmall.png";
-import { myStoryPage } from "@/types/myStoryPage";
+import type { Content } from "@/types/sanity";
+import { sanityLoader } from "@/lib/sanityImage";
 
 type Props = {
   title: string;
-  keyword: string;
-  content: myStoryPage[];
+  items: Content[];
 };
 
-const SwiperComponent = ({ title, keyword, content }: Props) => {
-  const [windowSize, setWindowSize] = useState<number>(0);
-
-  useEffect(() => {
-    const handleResize = () => {
-      setWindowSize(window.innerWidth);
-    };
-
-    handleResize();
-
-    window.addEventListener("resize", handleResize);
-
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
-  }, []);
-
+// Card background switches via CSS breakpoints (bg-card-small / md:bg-card)
+// instead of a JS resize listener per carousel.
+const SwiperComponent = ({ title, items }: Props) => {
   return (
     <div className="flex flex-col items-center w-full">
-      <h1 className="w-fit text-center font-normal text-white pb-3 md:text-[20px] text-[15px]">
+      <h3 className="w-fit text-center font-normal text-white pb-3 md:text-[20px] text-[15px]">
         {title}
-      </h1>
+      </h3>
       <Swiper
         effect={"cards"}
         grabCursor={true}
@@ -45,34 +29,27 @@ const SwiperComponent = ({ title, keyword, content }: Props) => {
         observer={true}
         observeParents={true}
       >
-        {content.map((item, index) => (
-          <React.Fragment key={`${item._id}-${index}`}>
-            {item.header === `${keyword}` && (
-              <SwiperSlide
-                key={index}
-                className="bg-center bg-no-repeat flex justify-center items-center w-full h-full text-white select-none"
-                style={{
-                  backgroundImage: `url(${
-                    windowSize >= 768 ? card.src : cardSmall.src
-                  })`,
-                }}
-              >
-                <div className="w-full h-full flex flex-col justify-center items-center space-y-4">
-                  <div className="max-h-[130px] w-24 overflow-hidden flex justify-center">
-                    <Image
-                      src={item.image}
-                      width={500}
-                      height={700}
-                      alt="logo"
-                      className="object-contain object-center w-fit h-full"
-                      loading="eager"
-                    />
-                  </div>
-                  <h1 className="w-[125px] text-center">{item.name}</h1>
-                </div>
-              </SwiperSlide>
-            )}
-          </React.Fragment>
+        {items.map((item) => (
+          <SwiperSlide
+            key={item._id}
+            className="bg-center bg-no-repeat bg-card-small md:bg-card flex justify-center items-center w-full h-full text-white select-none"
+          >
+            <div className="w-full h-full flex flex-col justify-center items-center space-y-4">
+              <div className="max-h-[130px] w-24 overflow-hidden flex justify-center">
+                {item.image && (
+                  <Image
+                    loader={sanityLoader}
+                    src={item.image}
+                    width={500}
+                    height={700}
+                    alt={item.name}
+                    className="object-contain object-center w-fit h-full"
+                  />
+                )}
+              </div>
+              <p className="w-[125px] text-center">{item.name}</p>
+            </div>
+          </SwiperSlide>
         ))}
       </Swiper>
     </div>

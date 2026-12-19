@@ -27,6 +27,10 @@ yarn-error.log*
 
 # local env files
 .env*.local
+.env
+
+# optimised media to upload to Sanity by hand (not part of the site)
+/sanity-uploads/
 
 # vercel
 .vercel

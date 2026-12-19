@@ -1,165 +1,166 @@
 "use client";
-import React, { useEffect, useState } from "react";
-import { myStoryPage } from "@/types/myStoryPage";
-import { useAppSelector } from "@/redux/hooks";
-import Loading from "@/app/loading";
-import SectionTwo from "./sectionTwo";
-import SectionOne from "./sectionOne";
-import { education } from "@/types/education";
-import SectionThree from "./sectionThree";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { IoIosArrowBack } from "react-icons/io";
-import Index from "@/components/sections/index";
+import type { StoryPageData } from "@/types/sanity";
+import { usePreferences, type Language } from "@/lib/preferences";
+import {
+  useFontsLoaded,
+  useLoadGate,
+  usePreloadImage,
+} from "@/lib/useLoadGate";
+import { playSound, sounds } from "@/lib/sound";
+import LoadingScreen from "@/components/shared/LoadingScreen";
+import Index from "./index";
+import SectionOne from "./sectionOne";
+import SectionTwo from "./sectionTwo";
+import SectionThree from "./sectionThree";
 import SectionFour from "./sectionFour";
-import { experience } from "@/types/experience";
-import { projects } from "@/types/projects";
 import SectionFive from "./sectionFive";
 import SectionSix from "./sectionSix";
 import SectionSeven from "./sectionSeven";
 import EmailScreen from "./emailScreen";
-import { useDispatch } from "react-redux";
-import { showEmailScreen } from "@/redux/features/email/emailSlice";
-import { Howl } from "howler";
 import Footer from "./footer";
+import { loadKeys } from "./loadKeys";
+
+// Dark-mode background behind the intro (tailwind `bg-parallax`).
+const INTRO_BACKGROUND_DARK = "/images/darkBack.webp";
 
 type Props = {
-  items: myStoryPage[];
-  content: myStoryPage[];
-  colorImage: myStoryPage[];
-  education: education[];
-  experience: experience[];
-  projects: projects[];
+  data: StoryPageData;
+  language: Language;
 };
 
-const AllSections = ({
-  items,
-  content,
-  colorImage,
-  education,
-  experience,
-  projects,
-}: Props) => {
-  const colorMode = useAppSelector((state) => state.color.value);
-  const language = useAppSelector((state) => state.language.value);
-  const showEmail = useAppSelector((state) => state.email.value);
-  const [loading, setLoading] = useState(true);
-  const [loadedImages, setLoadedImages] = useState(0);
-  const dispatch = useDispatch();
+const EMAIL_SCREEN_MS = 5000;
 
-  const handleImageLoad = () => {
-    setLoadedImages((prev) => prev + 1);
-  };
+const AllSections = ({ data, language }: Props) => {
+  const { colorMode, hydrated, setLanguage } = usePreferences();
 
-  useEffect(() => {
-    const totalImages = 1;
-    let loadingTimeout;
+  // The loading screen stays up until everything visible on the first screen
+  // has actually loaded: fonts, hero image + still frame + video, the title
+  // artwork and the intro background. Only assets that exist are waited for.
+  const required = useMemo(() => {
+    const hero = data.media.find((item) => item.colorMode === colorMode);
+    const titleArt = data.media.find((item) => item.language === language);
+    return [
+      loadKeys.fonts,
+      hero && loadKeys.heroStill(colorMode),
+      hero?.image && loadKeys.heroImage(colorMode),
+      hero?.video && loadKeys.heroVideo(colorMode),
+      titleArt?.image && loadKeys.titleArt(language),
+      colorMode === "dark" && loadKeys.background(colorMode),
+    ].filter((key): key is string => Boolean(key));
+  }, [data.media, colorMode, language]);
 
-    const checkIfAllImagesLoaded = () => {
-      if (loadedImages === totalImages) {
-        loadingTimeout = setTimeout(() => {
-          setLoading(false);
-        }, 5000);
-      }
-    };
+  // Wait for the saved theme before deciding, so a light-mode visitor's page
+  // isn't revealed on the strength of the (unused) dark assets.
+  const { ready, markLoaded } = useLoadGate(required, { enabled: hydrated });
 
-    checkIfAllImagesLoaded();
+  useFontsLoaded(useCallback(() => markLoaded(loadKeys.fonts), [markLoaded]));
+  usePreloadImage(
+    colorMode === "dark" ? INTRO_BACKGROUND_DARK : undefined,
+    useCallback(() => markLoaded(loadKeys.background("dark")), [markLoaded])
+  );
+  const handleTitleArtLoad = useCallback(
+    () => markLoaded(loadKeys.titleArt(language)),
+    [markLoaded, language]
+  );
+  const [showEmail, setShowEmail] = useState(false);
+  const emailTimeout = useRef<ReturnType<typeof setTimeout>>();
 
-    loadingTimeout = setTimeout(() => {
-      setLoading(false);
-    }, 5000);
+  // The URL decides the language; remember it for the home page buttons.
+  useEffect(() => setLanguage(language), [language, setLanguage]);
 
-    return () => clearTimeout(loadingTimeout);
-  }, [loadedImages]);
+  useEffect(() => () => clearTimeout(emailTimeout.current), []);
 
-  var sound = new Howl({
-    src: ["/audio/emailSent.mp3"],
-    volume: 0.2,
-  });
-
-  const handleEmailSent = () => {
-    sound.play();
-    dispatch(showEmailScreen());
-    setTimeout(() => {
-      dispatch(showEmailScreen());
-    }, 5000);
-  };
+  const handleEmailSent = useCallback(() => {
+    playSound(sounds.emailSent, 0.2);
+    setShowEmail(true);
+    clearTimeout(emailTimeout.current);
+    emailTimeout.current = setTimeout(
+      () => setShowEmail(false),
+      EMAIL_SCREEN_MS
+    );
+  }, []);
 
   return (
     <section>
-      <EmailScreen showEmail={showEmail} />
+      <EmailScreen show={showEmail} />
       <div
         className={`relative ${
-          loading === true ? "overflow-hidden" : ""
+          ready ? "" : "overflow-hidden"
         } w-full h-[100svh]`}
       >
-        <Link href="/">
-          <div
-            className="w-fit h-fit md:bg-transparent hover:md:bg-transparent bg-black/50 hover:bg-black/90
-                         text-white/85 hover:text-white/100 absolute top-5 left-5 py-4 pr-4 pl-2 flex justify-center 
-                         items-center cursor-pointer group rounded-3xl transition-all duration-200 ease-out z-20"
+        <Link
+          href="/"
+          className="w-fit h-fit md:bg-transparent hover:md:bg-transparent bg-black/50 hover:bg-black/90
+                     text-white/85 hover:text-white/100 absolute top-5 left-5 py-4 pr-4 pl-2 flex justify-center
+                     items-center cursor-pointer group rounded-3xl transition-all duration-200 ease-out z-20"
+        >
+          <IoIosArrowBack
+            aria-hidden="true"
+            className="w-7 h-7 group-hover:w-8 group-hover:h-7 transition-all duration-100"
+          />
+          <span
+            className={`font-bold group-hover:text-lg select-none ${
+              language === "ar" ? "arabic" : ""
+            }`}
           >
-            <IoIosArrowBack className="w-7 h-7 group-hover:w-8 group-hover:h-7 transition-all duration-100" />
-            {language === "en" ? (
-              <h1 className="font-bold group-hover:text-lg select-none">
-                Go Back
-              </h1>
-            ) : (
-              <h1 className="font-bold group-hover:text-lg arabic select-none">
-                ارجع
-              </h1>
-            )}
-          </div>
+            {language === "en" ? "Go Back" : "ارجع"}
+          </span>
         </Link>
 
-        {loading && <Loading />}
+        <LoadingScreen done={ready} />
 
-        <Index items={items} />
+        <Index items={data.media} colorMode={colorMode} onAssetLoad={markLoaded} />
 
-        <div className="w-full h-fit absolute top-[75%] left-0 bg-[#0c141c]">
+        <main className="w-full h-fit absolute top-[75%] left-0 bg-[#0c141c]">
           <SectionOne
-            items={items}
-            content={content}
-            colorImage={colorImage}
+            items={data.media}
+            content={data.content}
+            colorImages={data.colorImages}
             language={language}
             colorMode={colorMode}
-            handleImageLoad={handleImageLoad}
+            introReady={ready}
+            onTitleArtLoad={handleTitleArtLoad}
           />
           <SectionTwo
-            colorImage={colorImage}
+            colorImages={data.colorImages}
             language={language}
             colorMode={colorMode}
-            education={education}
+            education={data.education}
           />
           <SectionThree
-            colorImage={colorImage}
+            colorImages={data.colorImages}
             language={language}
             colorMode={colorMode}
-            content={content}
+            content={data.content}
           />
           <SectionFour
             language={language}
             colorMode={colorMode}
-            experience={experience}
+            experience={data.experience}
           />
           <SectionFive
             language={language}
             colorMode={colorMode}
-            education={education}
+            certificates={data.certificates}
           />
           <SectionSix
             language={language}
             colorMode={colorMode}
-            projects={projects}
+            projects={data.projects}
           />
           <SectionSeven
             language={language}
             colorMode={colorMode}
-            emailSent={handleEmailSent}
+            onEmailSent={handleEmailSent}
           />
           <Footer colorMode={colorMode} language={language} />
-        </div>
+        </main>
       </div>
     </section>
   );
 };
+
 export default AllSections;

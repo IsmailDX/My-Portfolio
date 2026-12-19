@@ -1,17 +1,24 @@
 import React from "react";
 import Image from "next/image";
-import { projects } from "@/types/projects";
 import { PortableText } from "@portabletext/react";
-import Link from "next/link";
+import type { Project } from "@/types/sanity";
+import type { ColorMode, Language } from "@/lib/preferences";
+import { sanityLoader } from "@/lib/sanityImage";
 import AnimatedContainer from "../shared/AnimatedContainer";
 
 type Props = {
-  language: string;
-  colorMode: string;
-  projects: projects[];
+  language: Language;
+  colorMode: ColorMode;
+  // Already sorted by `order` in the Sanity query.
+  projects: Project[];
 };
 
 const SectionSix = ({ language, colorMode, projects }: Props) => {
+  const scrollbar =
+    colorMode === "dark"
+      ? "scrollbar-thumb-white/30 scrollbar-track-white/10"
+      : "scrollbar-thumb-black/30 scrollbar-track-black/5";
+
   return (
     <section
       className={`${
@@ -30,7 +37,7 @@ const SectionSix = ({ language, colorMode, projects }: Props) => {
           className={`w-full h-fit`}
           once
         >
-          <h1
+          <h2
             className={`w-fit h-fit ${
               colorMode === "dark" ? "text-white" : "text-black"
             } ${
@@ -40,7 +47,7 @@ const SectionSix = ({ language, colorMode, projects }: Props) => {
             }`}
           >
             {language === "en" ? "Projects" : "مشاريع"}
-          </h1>
+          </h2>
         </AnimatedContainer>
         <AnimatedContainer
           initialClassName="opacity-0 -mx-36"
@@ -68,88 +75,92 @@ const SectionSix = ({ language, colorMode, projects }: Props) => {
           </p>
         </AnimatedContainer>
         <div
-          className="w-full h-full grid grid-flow-col lg:grid-rows-2 lg:grid-cols-3 
+          className="w-full h-full grid grid-flow-col lg:grid-rows-2 lg:grid-cols-3
         md:grid-cols-2 md:grid-rows-3 grid-rows-6 grid-cols-1 gap-5 pt-5"
         >
-          {projects
-            .sort((a, b) => a.order - b.order)
-            .map((project) => (
-              <Link
-                href={project.webLink}
-                target="_blank"
-                key={project._id}
-                className="sm:h-fit h-[460px]"
-              >
-                <AnimatedContainer
-                  initialClassName="opacity-0 md:-mx-36"
-                  transitionClassName="transition-all md:duration-[400ms] duration-[800ms] ease-in-out"
-                  whileInViewClassName="opacity-100 md:-mx-0"
-                  className={`w-full sm:h-fit h-fit rounded-lg flex-col justify-center items-start relative overflow-hidden
+          {projects.map((project) => (
+            <a
+              href={project.webLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              key={project._id}
+              className="sm:h-fit h-[460px]"
+            >
+              <AnimatedContainer
+                initialClassName="opacity-0 md:-mx-36"
+                transitionClassName="transition-all md:duration-[400ms] duration-[800ms] ease-in-out"
+                whileInViewClassName="opacity-100 md:-mx-0"
+                className={`w-full sm:h-fit h-fit rounded-lg flex-col justify-center items-start relative overflow-hidden
                   pt-3 px-3 backdrop-filter backdrop-blur-sm ${
                     colorMode === "dark"
                       ? "bg-white/15"
                       : "border border-black/10 bg-white/90 shadow-lg"
                   } hover:scale-105 transition-all duration-200 ease-out cursor-pointer group`}
-                  once
-                >
-                  <div className="w-full h-fit relative">
-                    <div
-                      className="w-full h-full bg-black/60 absolute top-0 left-0 rounded-2xl flex justify-center items-center 
-                    opacity-0 group-hover:opacity-100 transition-all duration-500 ease-out"
-                    >
-                      <h1 className="text-white font-bold text-xl">
-                        Click to go to the website
-                      </h1>
-                    </div>
-                    <Image
-                      src={project.image}
-                      width={600}
-                      height={600}
-                      alt="ProjectImage"
-                      className="w-full h-full object-cover object-center rounded-2xl"
-                      blurDataURL={project.blurURL}
-                    />
-                  </div>
-                  <div className="w-full h-fit flex-col pt-[4%] pb-[5px]">
-                    <h1
-                      className={`whitespace-nowrap text-ellipsis overflow-hidden ${
-                        colorMode === "dark" ? "text-white" : "text-black"
-                      } font-bold text-xl`}
-                    >
-                      {project.projectTitle}
-                    </h1>
-                    <div
-                      className={`${
-                        colorMode === "dark" ? "text-white/70" : "text-black/70"
-                      } text-[82%] w-full h-36 pt-[1%] overflow-y-auto scrollbar-thin scrollbar-thumb-rounded-full ${
-                        colorMode === "dark"
-                          ? "scrollbar-thumb-white/30 scrollbar-track-white/10"
-                          : "scrollbar-thumb-black/30 scrollbar-track-black/5"
+                once
+              >
+                <div className="w-full h-fit relative">
+                  <div
+                    className="w-full h-full bg-black/60 absolute top-0 left-0 rounded-2xl flex justify-center items-center
+                    opacity-0 group-hover:opacity-100 transition-all duration-500 ease-out z-10"
+                  >
+                    <span
+                      className={`text-white font-bold text-xl ${
+                        language === "ar" ? "arabic" : ""
                       }`}
                     >
-                      <PortableText value={project.description} />
-                    </div>
-                    <div
-                      className={`w-full h-fit flex gap-2 overflow-x-scroll scrollbar-thin
-                     scrollbar-track-white/10 scrollbar-thumb-rounded-full pb-1 pt-3 ${
-                       colorMode === "dark"
-                         ? "scrollbar-thumb-white/30 scrollbar-track-white/10"
-                         : "scrollbar-thumb-black/30 scrollbar-track-black/5"
-                     }`}
-                    >
-                      {project.technologies.map((item) => (
-                        <p
-                          key={item.tech}
-                          style={{ color: item.color, opacity: 0.7 }}
-                        >
-                          #{item.tech}
-                        </p>
-                      ))}
-                    </div>
+                      {language === "en"
+                        ? "Click to go to the website"
+                        : "اضغط لزيارة الموقع"}
+                    </span>
                   </div>
-                </AnimatedContainer>
-              </Link>
-            ))}
+                  {project.image && (
+                    <Image
+                      loader={sanityLoader}
+                      src={project.image}
+                      width={project.dimensions?.width ?? 600}
+                      height={project.dimensions?.height ?? 600}
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      alt={project.projectTitle}
+                      className="w-full h-full object-cover object-center rounded-2xl"
+                      placeholder={project.lqip ? "blur" : "empty"}
+                      blurDataURL={project.lqip}
+                    />
+                  )}
+                </div>
+                <div className="w-full h-fit flex-col pt-[4%] pb-[5px]">
+                  <h3
+                    className={`whitespace-nowrap text-ellipsis overflow-hidden ${
+                      colorMode === "dark" ? "text-white" : "text-black"
+                    } font-bold text-xl`}
+                  >
+                    {project.projectTitle?.trim()}
+                  </h3>
+                  <div
+                    className={`${
+                      colorMode === "dark" ? "text-white/70" : "text-black/70"
+                    } text-[82%] w-full h-36 pt-[1%] overflow-y-auto scrollbar-thin scrollbar-thumb-rounded-full ${scrollbar}`}
+                  >
+                    {project.description && (
+                      <PortableText value={project.description} />
+                    )}
+                  </div>
+                  <div
+                    className={`w-full h-fit flex gap-2 overflow-x-scroll scrollbar-thin
+                     scrollbar-track-white/10 scrollbar-thumb-rounded-full pb-1 pt-3 ${scrollbar}`}
+                  >
+                    {project.technologies?.map((item) => (
+                      <p
+                        key={item._key ?? item.tech}
+                        style={{ color: item.color, opacity: 0.7 }}
+                      >
+                        #{item.tech}
+                      </p>
+                    ))}
+                  </div>
+                </div>
+              </AnimatedContainer>
+            </a>
+          ))}
         </div>
       </div>
     </section>

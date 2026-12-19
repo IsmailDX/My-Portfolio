@@ -1,89 +1,119 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { useAppSelector } from "@/redux/hooks";
-import { myStoryPage } from "@/types/myStoryPage";
+import type { Media } from "@/types/sanity";
+import type { ColorMode } from "@/lib/preferences";
+import { sanityLoader } from "@/lib/sanityImage";
+import preloadDark from "@/public/images/preload-index-dark.webp";
+import preloadLight from "@/public/images/preload-index-light.webp";
+import { loadKeys } from "./loadKeys";
 
 type Props = {
-  items: myStoryPage[];
+  items: Media[];
+  colorMode: ColorMode;
+  // Reports each hero asset (image, still frame, video) as it finishes, so
+  // the loading screen can wait for them.
+  onAssetLoad: (key: string) => void;
 };
 
-const Index = ({ items }: Props) => {
-  const colorMode = useAppSelector((state) => state.color.value);
-  const [videoLoaded, setVideoLoaded] = useState(false);
-  const [image, setImage] = useState("");
-  const [blurImage, setBlurImage] = useState("");
+// Fixed hero at the top of the story page: character image over a looping
+// video. A still frame (with an automatic blur placeholder) shows until the
+// video is actually playing.
+const Index = ({ items, colorMode, onAssetLoad }: Props) => {
+  const [playingSrc, setPlayingSrc] = useState<string | null>(null);
+  // Mount the video only on the client: a server-rendered <video preload>
+  // makes Chromium fetch the file twice, and deferring it lets the critical
+  // images and scripts load first. The still frame covers the gap.
+  const [mounted, setMounted] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const item = items.find((media) => media.colorMode === colorMode);
+  const preload = colorMode === "light" ? preloadLight : preloadDark;
 
+  useEffect(() => setMounted(true), []);
+
+  // Autoplay can start before React attaches onPlaying.
   useEffect(() => {
-    let imageUrl;
-    let blurImageUrl;
-
-    if (colorMode === "dark") {
-      imageUrl = "/images/preload-index-dark.png";
-      blurImageUrl =
-        "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCABrAL4DASIAAhEBAxEB/8QAGQAAAwEBAQAAAAAAAAAAAAAAAAECAwQH/8QAGRABAQEBAQEAAAAAAAAAAAAAAAERAjED/8QAFgEBAQEAAAAAAAAAAAAAAAAAAAEC/8QAFREBAQAAAAAAAAAAAAAAAAAAAAH/2gAMAwEAAhEDEQA/APPzhHFg24b8sOG/Ko15a8suWnKDSKiIuCGZADKgqBVNOpoIqKuoqCKirqKCKmqqaBAEAACjEyNGmvDflz/Ot+GkbcteWPLXlBpFREqpRFGnRoGVGlaBVNO1NoJqKq1FqCaiqtZ2ilU07U0QAgBggoyMgjTTit+K5ufW/FUb81pKx5rWURpKqVnKqUF6eo09EPStLStAWptFqbRStRadrO1ArUWnai0BanStLQVoTp6BmnRoiAANHPW3FYtOKo35rWVhzWkojWVUrOVUoL0anRoK0rU6VqB2otFqLQFqOqLUdVQuqi0WpQGggKYIwMEBCAAoVzUnFg35rSVhzWkojWVUrKVUoNNGo0aCtK1OlaB2otFqLQHVZ9U7UUUEAgAAAAAAyAAAADIAqVpKyVKqVrKqVlKqURpo1GjQVpWp0rQO1FotRVUWgEigAIAAAAAAAAAAAAABnEnFFRWphjKtGkAFpWilVCpCgaIAMgAAAAAAAAAAP//Z";
-    } else if (colorMode === "light") {
-      imageUrl = "/images/preload-index-light.png";
-      blurImageUrl =
-        "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCABrAL4DASIAAhEBAxEB/8QAGgAAAwEBAQEAAAAAAAAAAAAAAAMEAgEFBv/EACAQAQEBAQACAwEBAQEAAAAAAAACAQMEERIhMRNBIjL/xAAYAQEBAQEBAAAAAAAAAAAAAAAAAQIDBP/EABsRAQEBAAMBAQAAAAAAAAAAAAABEQISMSET/9oADAMBAAIRAxEAPwD4Cf1Z4v8A7R5+qvG3/vEdeHj2fH/x6PF5vj7+PQ46zUr0OSrmj5aq56yKoNlPGm5qIaNY+Q3QGlW1Wl1oE9E3Q+9TdNagm6pOqrrqPrrUEnVH1V9dR9dbjUI39b5l7v21G/bddlcHyljT51zrNPxovNa9ssvnTuFerwhvnvqlrlxuV7nj19Y9HjTx/Gv6x6XG2Gq9LlSrnTz+VqotEXRRmUkmzMtBV8nNonLHzAyqKqmdsurUF0m6U3dJ7pUK6ak66f0pL0poT9dR9dU9dR9qalahO79u5pe6M07OsqrnaiaefN+j46s2lW5TXyS50a/oiPJdcDbzr/E6fWPT428Lhfxp6fDp9Od+VrXrc7UxbzefRTHQHoTZmdEM9DM6AtzoP6Jc6D+gKNtirJ22KsRu7Iu3Ksm7BzpSbpTd0m6UoV1pF2o/raHpXuifVlxzaHyZDeJtbymsop1ManOw7L3P9a/rqf2Pep1a/RwANOTqvx+qNqK+NJZo9nl0Ux0eXx6fSuLYhq+ehmdEU2blqarzoP6Jst35hp+2ztk7bO2BlWVVsVZVWDt2m6W1dpOvRBjt0Tu1Xy1luTAABQAAAAAAAAOuOgo46s56k4SrjGWD50zNLnDMwVvNHtwA7usbTusUKzVFXTVaR00UvraS6+Wt9q+/RJIAANAAAAAAAAAAABqc91mMncJ917BVxj6UxJfKVMYiY7MmZgnDMxEY9D0Z6c3AK3GKw7cLrFVPabr+KrxL2/NGpEV/rDVMqX0AAQAAAAAAAAAAHVPj4mV+P+CzxbzxRGEc1EIhk4ZmMS3iI76c3HRoF1hdYbRVCp7Sd/zVlo+/5qxuIrYbthU5egADIAAAAAAAD//Z";
+    const video = videoRef.current;
+    if (video && item?.video && !video.paused && video.readyState > 2) {
+      setPlayingSrc(item.video);
     }
+  }, [item?.video, mounted]);
 
-    setImage(imageUrl);
-    setBlurImage(blurImageUrl);
-  }, [colorMode]);
+  if (!item) return null;
 
-  const handleVideoLoad = () => {
-    setVideoLoaded(true);
-  };
+  const imageDone = () => onAssetLoad(loadKeys.heroImage(colorMode));
+  const stillDone = () => onAssetLoad(loadKeys.heroStill(colorMode));
+  const videoDone = () => onAssetLoad(loadKeys.heroVideo(colorMode));
+
+  const videoPlaying = !!item.video && playingSrc === item.video;
 
   return (
-    <section className="w-full h-[100svh] fixed bg-black overflow-hidden">
+    <section
+      aria-hidden="true"
+      className="w-full h-[100svh] fixed bg-black overflow-hidden"
+    >
       <div className="w-full h-[75svh] fixed">
-        {items.map(
-          (item) =>
-            item.colorMode === colorMode && (
-              <div
-                key={item._id}
-                className={`w-full h-full flex items-end ${
-                  colorMode === "dark" ? "justify-start" : "justify-center"
-                }`}
-              >
-                <Image
-                  src={item.image}
-                  alt={item.name}
-                  width={490}
-                  height={490}
-                  className="absolute h-[88%] w-fit object-center object-cover z-10 select-none"
-                  blurDataURL={item.blurURL}
-                  priority={true}
-                />
+        <div
+          className={`w-full h-full flex items-end ${
+            colorMode === "dark" ? "justify-start" : "justify-center"
+          }`}
+        >
+          {item.image && (
+            <Image
+              key={item._id}
+              loader={sanityLoader}
+              src={item.image}
+              alt=""
+              width={490}
+              height={490}
+              className="absolute h-[88%] w-fit object-center object-cover z-10 select-none"
+              placeholder={item.lqip ? "blur" : "empty"}
+              blurDataURL={item.lqip}
+              onLoad={imageDone}
+              onError={imageDone}
+              priority
+            />
+          )}
 
-                <Image
-                  src={image ? image : "/images/preload-index-dark.png"}
-                  alt={item.name}
-                  width={490}
-                  height={490}
-                  className={`${
-                    videoLoaded === false ? "w-full" : "w-0 opacity-0"
-                  } h-full object-center object-cover pointer-events-none select-none`}
-                  blurDataURL={blurImage}
-                />
+          <Image
+            src={preload}
+            alt=""
+            sizes="100vw"
+            placeholder="blur"
+            className={`${
+              videoPlaying ? "w-0 opacity-0" : "w-full"
+            } h-full object-center object-cover pointer-events-none select-none`}
+            onLoad={stillDone}
+            onError={stillDone}
+            priority
+          />
 
-                <video
-                  src={item.video}
-                  autoPlay
-                  playsInline
-                  muted
-                  loop
-                  className={`h-full object-center object-cover pointer-events-none z-0 ${
-                    videoLoaded === true ? "w-full" : "w-0 opacity-0"
-                  }`}
-                  preload="auto"
-                  onPlaying={handleVideoLoad}
-                />
-              </div>
-            )
-        )}
+          {mounted && item.video && (
+            <video
+              key={item.video}
+              ref={videoRef}
+              src={item.video}
+              autoPlay
+              playsInline
+              muted
+              loop
+              preload="auto"
+              className={`h-full object-center object-cover pointer-events-none z-0 ${
+                videoPlaying ? "w-full" : "w-0 opacity-0"
+              }`}
+              onPlaying={() => setPlayingSrc(item.video!)}
+              // Enough of the video is buffered to start playing.
+              onCanPlay={videoDone}
+              onError={videoDone}
+              // The browser loaded the metadata, then stopped fetching without
+              // autoplaying (e.g. iOS low-power mode): waiting would not help.
+              onSuspend={(event) => {
+                const video = event.currentTarget;
+                if (video.paused && video.readyState >= 1) videoDone();
+              }}
+            />
+          )}
+        </div>
       </div>
     </section>
   );

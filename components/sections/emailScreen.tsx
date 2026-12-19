@@ -1,31 +1,28 @@
 import React from "react";
 import Image from "next/image";
-import AnimatedContainer from "../shared/AnimatedContainer";
+import emailImage from "@/public/images/email-mess.webp";
 
 type Props = {
-  showEmail: string;
+  show: boolean;
 };
 
-const EmailScreen = ({ showEmail }: Props) => {
+const EmailScreen = ({ show }: Props) => {
+  if (!show) return null;
+
   return (
-    <>
-      {showEmail === "no" ? null : (
-        <AnimatedContainer
-          initialClassName="opacity-0"
-          transitionClassName="transition-all duration-[5000]"
-          whileInViewClassName="opacity-100"
-          className={`w-screen h-[100dvh] fixed z-50 select-none flex justify-center items-center`}
-        >
-          <Image
-            src="/images/email-mess.png"
-            alt="Email"
-            width={1000}
-            height={1400}
-            className="w-screen h-full object-cover"
-          />
-        </AnimatedContainer>
-      )}
-    </>
+    <div
+      role="status"
+      aria-live="polite"
+      className="w-screen h-[100dvh] fixed z-50 select-none flex justify-center items-center animate-fade-in"
+    >
+      <span className="sr-only">Message sent</span>
+      <Image
+        src={emailImage}
+        alt=""
+        sizes="100vw"
+        className="w-screen h-full object-cover"
+      />
+    </div>
   );
 };
 

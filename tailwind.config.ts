@@ -1,39 +1,34 @@
 import type { Config } from "tailwindcss";
+import scrollbar from "tailwind-scrollbar";
 
 const config: Config = {
   content: [
-    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
-    screens: {
-      sm: "640px",
-      // => @media (min-width: 640px) { ... }
-
-      md: "768px",
-      // => @media (min-width: 768px) { ... }
-
-      lg: "1024px",
-      // => @media (min-width: 1024px) { ... }
-
-      xl: "1280px",
-      // => @media (min-width: 1280px) { ... }
-
-      "2xl": "1536px",
-      // => @media (min-width: 1536px) { ... }
-    },
     extend: {
+      keyframes: {
+        fadeIn: { from: { opacity: "0" }, to: { opacity: "1" } },
+      },
+      animation: {
+        "fade-in": "fadeIn 500ms ease-out",
+      },
+      fontFamily: {
+        mantinia: ["var(--font-mantinia)", "serif"],
+      },
       backgroundImage: {
-        parallax: "url('/images/darkBack.png')",
-        parallax2: "url('/images/redBg.jpg')",
-        parallax3: "url('/images/tree.jpg')",
-        parallax4: "url('/images/section5.jpg')",
-        parallax5: "url('/images/formback.jpg')",
-        parallax6: "url('/images/cloud.jpg')",
+        parallax: "url('/images/darkBack.webp')",
+        parallax2: "url('/images/redBg.webp')",
+        parallax3: "url('/images/tree.webp')",
+        parallax4: "url('/images/section5.webp')",
+        parallax5: "url('/images/formback.webp')",
+        parallax6: "url('/images/cloud.webp')",
+        card: "url('/images/card.png')",
+        "card-small": "url('/images/cardsmall.png')",
       },
     },
   },
-  plugins: [require("tailwind-scrollbar")({ nocompatible: true })],
+  plugins: [scrollbar({ nocompatible: true })],
 };
 export default config;

@@ -1,48 +1,53 @@
+"use client";
 import React from "react";
 import ButtonHome from "./ButtonHome";
-import Link from "next/link";
+import { usePreferences } from "@/lib/preferences";
 
-type AllButtonsProps = {
-  colorMode: string;
-  handleClickWithDelay?: () => void;
+export type Point = { x: number; y: number };
 
-  languageState?: string;
-  languageFun?: () => void;
+type Props = {
+  // Called with the viewport point the theme switch should start from.
+  onToggleTheme?: (origin: Point) => void;
+  // The visitor is about to switch theme (hover/focus/touch).
+  onThemeIntent?: () => void;
 };
 
-const AllButtons = ({
-  colorMode,
-  handleClickWithDelay,
+// Where the click happened, or the button's centre for keyboard activation.
+function originOf(event: React.MouseEvent<HTMLElement>): Point {
+  if (event.detail > 0 && (event.clientX || event.clientY)) {
+    return { x: event.clientX, y: event.clientY };
+  }
+  const rect = event.currentTarget.getBoundingClientRect();
+  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+}
 
-  languageState,
-  languageFun,
-}: AllButtonsProps) => {
+const AllButtons = ({ onToggleTheme, onThemeIntent }: Props) => {
+  const { colorMode, language, toggleColorMode, toggleLanguage } =
+    usePreferences();
+
   return (
-    <div className="absolute top-[50%] sm:w-[340px] w-[70%] h-fit flex flex-col justify-center items-center space-y-3">
-      {languageState === "en" ? (
-        <Link href="/myStory/en" className="w-full">
-          <ButtonHome title="Start the journey" languageKey="en" />
-        </Link>
+    <nav
+      aria-label="Main"
+      className="absolute top-[50%] sm:w-[340px] w-[70%] h-fit flex flex-col justify-center items-center space-y-3"
+    >
+      {language === "en" ? (
+        <ButtonHome title="Start the journey" href="/myStory/en" languageKey="en" />
       ) : (
-        <Link href="/myStory/ar" className="w-full">
-          <ButtonHome title="ابدأ الرحلة" languageKey="ar" />
-        </Link>
+        <ButtonHome title="ابدأ الرحلة" href="/myStory/ar" languageKey="ar" />
       )}
-      {colorMode === "dark" ? (
-        <ButtonHome title="Light mode" handleClick={handleClickWithDelay} />
+      <ButtonHome
+        title={colorMode === "dark" ? "Light mode" : "Dark mode"}
+        onClick={(event) =>
+          onToggleTheme ? onToggleTheme(originOf(event)) : toggleColorMode()
+        }
+        onIntent={onThemeIntent}
+      />
+      {language === "en" ? (
+        <ButtonHome title="عربي" onClick={toggleLanguage} languageKey="ar" />
       ) : (
-        <ButtonHome title="Dark mode" handleClick={handleClickWithDelay} />
+        <ButtonHome title="English" onClick={toggleLanguage} languageKey="en" />
       )}
-      {languageState === "en" ? (
-        <ButtonHome title="عربي" handleClick={languageFun} languageKey="ar" />
-      ) : (
-        <ButtonHome
-          title="English"
-          handleClick={languageFun}
-          languageKey="en"
-        />
-      )}
-    </div>
+    </nav>
   );
 };
 

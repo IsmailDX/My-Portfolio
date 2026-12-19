@@ -4,16 +4,20 @@ import "swiper/css/scrollbar";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Scrollbar, FreeMode } from "swiper/modules";
 import Image from "next/image";
-import border from "@/public/images/border.png";
+import border from "@/public/images/border.webp";
 import List from "../list";
-import { experience } from "@/types/experience";
+import type { Experience } from "@/types/sanity";
+import type { ColorMode, Language } from "@/lib/preferences";
 import AnimatedContainer from "../shared/AnimatedContainer";
 
 type Props = {
-  language: string;
-  colorMode: string;
-  experience: experience[];
+  language: Language;
+  colorMode: ColorMode;
+  // Already filtered by language and sorted by `order` in the Sanity query.
+  experience: Experience[];
 };
+
+const BODY_IMAGES = 5;
 
 const SectionFour = ({ language, colorMode, experience }: Props) => {
   return (
@@ -24,7 +28,7 @@ const SectionFour = ({ language, colorMode, experience }: Props) => {
     >
       <Image
         src={border}
-        alt="border"
+        alt=""
         width={1500}
         height={500}
         className="absolute top-0 left-0 w-full h-fit object-contain z-10 -mt-[2%] select-none"
@@ -37,7 +41,7 @@ const SectionFour = ({ language, colorMode, experience }: Props) => {
           className={`w-full h-fit`}
           once
         >
-          <h1
+          <h2
             className={`w-full flex ${
               colorMode === "dark" ? "text-white" : "text-black"
             } sm:pl-0 pl-1 ${
@@ -47,7 +51,7 @@ const SectionFour = ({ language, colorMode, experience }: Props) => {
             }`}
           >
             {language === "en" ? "Experience" : "الخبرة"}
-          </h1>
+          </h2>
         </AnimatedContainer>
         <div className="w-full h-full">
           <Swiper
@@ -74,39 +78,34 @@ const SectionFour = ({ language, colorMode, experience }: Props) => {
             }}
             className="w-full h-[500px]"
           >
-            {experience
-              .sort((a, b) => a.order - b.order)
-              .map((exp, index) => (
-                <React.Fragment key={`${exp._id}-${index}`}>
-                  {language === exp.language && (
-                    <SwiperSlide
-                      className="md:pl-10 select-none h-full"
-                      key={exp._id}
-                    >
-                      <div className="w-full h-full flex flex-row sm:justify-end md:p-5 p-0 relative max-w-[500px] overflow-visible">
-                        <Image
-                          src={`/images/body${exp.order + 1}.png`}
-                          alt="body"
-                          width={400}
-                          height={700}
-                          className="lg:w-fit lg:h-full lg:opacity-100 h-0 w-0 opacity-0 object-contain absolute top-0 mr-[53%] select-none"
-                        />
+            {experience.map((exp, index) => {
+              // Character art cycles through body1..body5 by display order.
+              const body = ((exp.order ?? index) % BODY_IMAGES) + 1;
+              return (
+                <SwiperSlide className="md:pl-10 select-none h-full" key={exp._id}>
+                  <div className="w-full h-full flex flex-row sm:justify-end md:p-5 p-0 relative max-w-[500px] overflow-visible">
+                    <Image
+                      src={`/images/body${body}.webp`}
+                      alt=""
+                      width={400}
+                      height={700}
+                      className="lg:w-fit lg:h-full lg:opacity-100 h-0 w-0 opacity-0 object-contain absolute top-0 mr-[53%] select-none"
+                    />
 
-                        <div
-                          className={`md:w-[90%] w-full h-full rounded-[30px] bg-cover bg-no-repeat bg-fixed bg-center lg:pl-[20%]
+                    <div
+                      className={`md:w-[90%] w-full h-full rounded-[30px] bg-cover bg-no-repeat bg-fixed bg-center lg:pl-[20%]
                             lg:px-0 px-[10%] pt-[7%] pr-2 pb-7 ${
                               colorMode === "light"
                                 ? "border border-black/10 bg-[#fafafa] shadow-lg"
                                 : "bg-parallax3"
                             }`}
-                        >
-                          <List experience={exp} colorMode={colorMode} />
-                        </div>
-                      </div>
-                    </SwiperSlide>
-                  )}
-                </React.Fragment>
-              ))}
+                    >
+                      <List experience={exp} colorMode={colorMode} />
+                    </div>
+                  </div>
+                </SwiperSlide>
+              );
+            })}
           </Swiper>
         </div>
       </div>

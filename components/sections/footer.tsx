@@ -1,21 +1,38 @@
 "use client";
 import React from "react";
-import { FaGithub } from "react-icons/fa";
+import { FaGithub, FaPhoneAlt, FaLinkedin, FaInstagram } from "react-icons/fa";
 import { AiOutlineMail } from "react-icons/ai";
-import { FaPhoneAlt } from "react-icons/fa";
-import { FaLinkedin } from "react-icons/fa";
-import { FaInstagram } from "react-icons/fa";
 import { sendGAEvent } from "@next/third-parties/google";
+import type { ColorMode, Language } from "@/lib/preferences";
 
 type Props = {
-  colorMode: string;
-  language: string;
+  colorMode: ColorMode;
+  language: Language;
 };
 
+const EMAIL = "ismaildxx@gmail.com";
+const PHONE = "+971506491630";
+const CV_PATH = "/Ismail-Hussein-CV.pdf";
+
+const socials = [
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/ismailadel/", Icon: FaLinkedin },
+  { label: "GitHub", href: "https://github.com/IsmailDX", Icon: FaGithub },
+  { label: "Instagram", href: "https://www.instagram.com/ismaildx/", Icon: FaInstagram },
+];
+
 const Footer = ({ colorMode, language }: Props) => {
+  const iconClass =
+    colorMode === "dark"
+      ? "text-white group-hover:text-[#f9e686]/90"
+      : "text-black group-hover:font-bold";
+  const textClass =
+    colorMode === "dark"
+      ? "text-white/70 group-hover:text-[#f9e686]/90"
+      : "text-black/70 group-hover:font-bold";
+
   return (
     <footer
-      className={`w-full h-fit bg-cover bg-no-repeat md:bg-right-bottom bg-center md:bg-fixed flex justify-center 
+      className={`w-full h-fit bg-cover bg-no-repeat md:bg-right-bottom bg-center md:bg-fixed flex justify-center
     overflow-hidden select-none bg-[#fafafa] border-t-[1px] border-white/20 backdrop-blur-3xl ${
       colorMode === "dark"
         ? "md:bg-parallax5 bg-parallax2"
@@ -28,106 +45,62 @@ const Footer = ({ colorMode, language }: Props) => {
         }`}
       >
         <div className={`flex flex-col md:items-start items-center space-y-2`}>
-          <h1 className={`text-3xl pb-2 ${language === "ar" && "arabic"}`}>
+          <h2 className={`text-3xl pb-2 ${language === "ar" ? "arabic" : ""}`}>
             {language === "en" ? "Contact Me" : "كلمني يا باشا"}
-          </h1>
-          <div className="flex items-center group hover:scale-105 transition-all duration-100 ease-in-out">
-            <AiOutlineMail
-              className={`w-5 h-5 ${
-                colorMode === "dark"
-                  ? "text-white group-hover:text-[#f9e686]/90"
-                  : "text-black group-hover:font-bold"
-              }`}
-            />
-            <h2
-              className={`pl-2 group-hover:underline select-text ${
-                colorMode === "dark"
-                  ? "text-white/70 group-hover:text-[#f9e686]/90"
-                  : "text-black/70 group-hover:font-bold"
-              }`}
+          </h2>
+          <a
+            href={`mailto:${EMAIL}`}
+            className="flex items-center group hover:scale-105 transition-all duration-100 ease-in-out"
+          >
+            <AiOutlineMail aria-hidden="true" className={`w-5 h-5 ${iconClass}`} />
+            <span className={`pl-2 group-hover:underline select-text ${textClass}`}>
+              {EMAIL}
+            </span>
+          </a>
+          <a
+            href={`tel:${PHONE}`}
+            className="flex items-center group hover:scale-105 transition-all duration-100 ease-in-out"
+          >
+            <FaPhoneAlt aria-hidden="true" className={`w-4 h-4 ${iconClass}`} />
+            <span
+              dir="ltr"
+              className={`pl-2 group-hover:underline select-text ${textClass}`}
             >
-              ismaildxx@gmail.com
-            </h2>
-          </div>
-          <div className="flex items-center group hover:scale-105 transition-all duration-100 ease-in-out">
-            <FaPhoneAlt
-              className={`w-4 h-4  ${
-                colorMode === "dark"
-                  ? "text-white group-hover:text-[#f9e686]/90"
-                  : "text-black group-hover:font-bold"
-              }`}
-            />
-            <h2
-              className={`pl-2 group-hover:underline select-text ${
-                colorMode === "dark"
-                  ? "text-white/70 group-hover:text-[#f9e686]/90"
-                  : "text-black/70 group-hover:font-bold"
-              }`}
-            >
-              +971506491630
-            </h2>
-          </div>
+              {PHONE}
+            </span>
+          </a>
           <div className="w-full pt-2 space-y-[3px]">
             <a
-              href="/Ismail-Hussein-CV.pdf"
+              href={CV_PATH}
               target="_blank"
               rel="noopener noreferrer"
               download="Ismail-Hussein-CV.pdf"
-            >
-              <button
-                type="button"
-                className={`w-full bg-transparent backdrop-blur-lg rounded-lg py-2 px-4 hover:bg-white/10 hover:scale-105
+              onClick={() => sendGAEvent({ event: "Download CV", value: "value" })}
+              className={`block text-center w-full bg-transparent backdrop-blur-lg rounded-lg py-2 px-4 hover:bg-white/10 hover:scale-105
                 transition-all duration-200 ease-out active:bg-white/30 active:text-lg focus:outline-none focus:ring-2
                focus:ring-[#f9e686] focus:ring-opacity-50 ${
                  colorMode === "light"
-                   ? "text-black border border-black group-hover:font-bold"
+                   ? "text-black border border-black"
                    : "text-white border border-white hover:text-[#f9e686]/90"
                } `}
-                onClick={() =>
-                  //should be in a client component to work
-                  sendGAEvent({ event: "Download CV", value: "value" })
-                }
-              >
-                {language === "en" ? "Download CV" : "CV"}
-              </button>
+            >
+              {language === "en" ? "Download CV" : "CV"}
             </a>
             <div className="w-full flex justify-between items-center gap-2">
-              <a href="https://www.linkedin.com/in/ismailadel/" target="_blank">
-                <div className="backdrop-blur-lg w-fit p-3 mt-4 rounded-lg hover:rounded-full borderStyles transition-all duration-200 ease-in-out group">
-                  <FaLinkedin
-                    className={`w-6 h-6  ${
-                      colorMode === "dark"
-                        ? "text-white group-hover:text-[#f9e686]/90"
-                        : "text-black group-hover:font-bold"
-                    }`}
-                  />
-                </div>
-              </a>
-              <a href="https://github.com/IsmailDX" target="_blank">
-                <div className="backdrop-blur-lg w-fit p-3 mt-4 rounded-lg hover:rounded-full borderStyles transition-all duration-200 ease-in-out group">
-                  <FaGithub
-                    className={`w-6 h-6  ${
-                      colorMode === "dark"
-                        ? "text-white group-hover:text-[#f9e686]/90"
-                        : "text-black group-hover:font-bold"
-                    }`}
-                  />
-                </div>
-              </a>
-              <a
-                href="https://www.instagram.com/ismaildx/?next=%2F"
-                target="_blank"
-              >
-                <div className="backdrop-blur-lg w-fit p-3 mt-4 rounded-lg hover:rounded-full borderStyles transition-all duration-200 ease-in-out group">
-                  <FaInstagram
-                    className={`w-6 h-6  ${
-                      colorMode === "dark"
-                        ? "text-white group-hover:text-[#f9e686]/90"
-                        : "text-black group-hover:font-bold"
-                    }`}
-                  />
-                </div>
-              </a>
+              {socials.map(({ label, href, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="group"
+                >
+                  <div className="backdrop-blur-lg w-fit p-3 mt-4 rounded-lg hover:rounded-full borderStyles transition-all duration-200 ease-in-out group">
+                    <Icon aria-hidden="true" className={`w-6 h-6 ${iconClass}`} />
+                  </div>
+                </a>
+              ))}
             </div>
           </div>
         </div>

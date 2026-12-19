@@ -1,17 +1,22 @@
 import Image from "next/image";
 import React from "react";
-import { experience } from "@/types/experience";
 import { PortableText } from "@portabletext/react";
+import type { Experience } from "@/types/sanity";
+import type { ColorMode } from "@/lib/preferences";
 import AnimatedContainer from "./shared/AnimatedContainer";
 
 type Props = {
-  experience: experience;
-  colorMode: string;
+  experience: Experience;
+  colorMode: ColorMode;
+};
+
+const FLAGS: Record<string, string> = {
+  uae: "United Arab Emirates",
+  egy: "Egypt",
 };
 
 const List = ({ experience, colorMode }: Props) => {
   return (
-    <React.Fragment>
       <ul
         className={`sm:-space-y-2 overflow-hidden ${
           experience.language === "en" ? "" : "arabic text-right pr-5"
@@ -30,13 +35,15 @@ const List = ({ experience, colorMode }: Props) => {
             } sm:text-[25px] text-[20px] font-bold flex justify-between items-center`}
           >
             <span>{experience.jobTitle}</span>
-            <Image
-              src={`/images/${experience.country}.png`}
-              width={600}
-              height={500}
-              alt="flag"
-              className="sm:w-[40px] w-[30px] h-fit mr-5"
-            />
+            {experience.country && FLAGS[experience.country] && (
+              <Image
+                src={`/images/${experience.country}.png`}
+                width={600}
+                height={500}
+                alt={FLAGS[experience.country]}
+                className="sm:w-[40px] w-[30px] h-fit mr-5"
+              />
+            )}
           </li>
         </AnimatedContainer>
         <li
@@ -118,7 +125,7 @@ const List = ({ experience, colorMode }: Props) => {
             colorMode === "dark" ? "text-white" : "text-black"
           } text-sm pt-[5%] flex flex-col gap-2`}
         >
-          <span
+          <div
             className={`text-[12px] w-full border-b-[1px] pb-1 ${
               colorMode === "dark"
                 ? "text-white/80 border-white/20"
@@ -134,7 +141,7 @@ const List = ({ experience, colorMode }: Props) => {
             >
               {experience.language === "en" ? "Responsibilities" : "المسؤوليات"}
             </AnimatedContainer>
-          </span>
+          </div>
           <ul
             className={`max-h-[140px] overflow-y-scroll text-[12px] space-y-2 scrollbar-thin  scrollbar-thumb-rounded-full ${
               colorMode === "dark"
@@ -154,13 +161,14 @@ const List = ({ experience, colorMode }: Props) => {
                 className={`w-full h-fit overflow-hidden`}
                 once
               >
-                <PortableText value={experience.responsibilities} />
+                {experience.responsibilities && (
+                  <PortableText value={experience.responsibilities} />
+                )}
               </AnimatedContainer>
             </li>
           </ul>
         </li>
       </ul>
-    </React.Fragment>
   );
 };
 
