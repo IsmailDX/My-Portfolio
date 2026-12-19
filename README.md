@@ -77,7 +77,7 @@ The site runs on Cloudflare Workers through the [OpenNext adapter](https://openn
 2. In [sanity.io/manage](https://www.sanity.io/manage) → project → API → Webhooks → **Create webhook**:
    - URL: `https://ismail-portfolio.prop-exit.workers.dev/api/revalidate`
    - Dataset: `production`, Trigger on: Create, Update, Delete
-   - Filter: `_type in ["myStoryPage", "education", "experience", "projects"]`
+   - Filter: `_type in ["myStoryPage", "education", "experience", "projects", "siteSettings"]`
    - Projection: `{_type}`
    - HTTP method: `POST`, Secret: the same value as above
 3. Publishing in the Studio now updates the live site within seconds.
@@ -96,6 +96,7 @@ The sidebar follows the story page from top to bottom:
 - **Education**: degrees & diplomas, and the section background.
 - **Technical skills**: one list per category; the **+** button creates a card already in that category. "Needs a category" catches cards that would not show up.
 - **Experience**, **Certificates**, **Projects**: use `Display order` (0 = first) to sort.
+- **CV & site settings**: upload a new CV (PDF) and publish. The "Download CV" button and the stable link `/cv` switch to it within seconds; `public/Ismail-Hussein-CV.pdf` is only the fallback when nothing is uploaded.
 
 Fixed entries show a clear title (e.g. "Hero · Dark mode") and a note saying where they appear. Their key is locked because the site looks them up by it.
 

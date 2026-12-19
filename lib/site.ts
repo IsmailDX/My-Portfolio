@@ -11,6 +11,8 @@ export const STORY_PATHS: Record<Language, string> = {
   ar: "/ar/story",
 };
 
+export const CONTACT_EMAIL = "ismaildxx@gmail.com";
+
 export const PERSON = {
   name: "Ismail Hussein",
   jobTitle: "Software Engineer",

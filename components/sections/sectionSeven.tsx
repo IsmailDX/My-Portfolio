@@ -4,6 +4,7 @@ import type { ColorMode, Language } from "@/lib/preferences";
 import AnimatedContainer from "../shared/AnimatedContainer";
 import SectionHeading from "@/components/shared/SectionHeading";
 import Embers from "@/components/shared/Embers";
+import { CONTACT_EMAIL } from "@/lib/site";
 
 type Props = {
   language: Language;
@@ -37,7 +38,9 @@ const text = {
     nameRequired: "Your Name is required",
     emailRequired: "Email is required",
     emailInvalid: "Invalid email",
-    sendFailed: "Something went wrong. Please try again or email me directly.",
+    messageRequired: "Please write a message",
+    sendFailed: "Your message couldn't be sent right now.",
+    emailDirect: "Email me directly instead",
   },
   ar: {
     heading: "اتصل بي",
@@ -52,7 +55,9 @@ const text = {
     nameRequired: "الاسم مطلوب",
     emailRequired: "البريد الإلكتروني مطلوب",
     emailInvalid: "البريد الإلكتروني غير صالح",
-    sendFailed: "حدث خطأ. حاول مرة أخرى أو راسلني مباشرة.",
+    messageRequired: "الرجاء كتابة رسالة",
+    sendFailed: "تعذّر إرسال رسالتك الآن.",
+    emailDirect: "راسلني مباشرة عبر البريد",
   },
 } as const;
 
@@ -64,6 +69,7 @@ function validate(values: Values, t: (typeof text)[Language]) {
   if (!values.email.trim()) errors.email = t.emailRequired;
   else if (!EMAIL_PATTERN.test(values.email.trim()))
     errors.email = t.emailInvalid;
+  if (values.message.trim().length < 2) errors.message = t.messageRequired;
   return errors;
 }
 
@@ -139,6 +145,12 @@ const SectionSeven = ({ language, colorMode, onEmailSent }: Props) => {
   const errorFor = (field: Field) =>
     touched[field] && errors[field] ? errors[field] : null;
 
+  // If sending fails, the visitor can still reach me: this opens their email
+  // app with what they wrote already filled in.
+  const mailtoHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
+    `Message from ${values.firstName.trim() || "your website"}`
+  )}&body=${encodeURIComponent(values.message)}`;
+
   return (
     <section
       className="relative w-full h-fit bg-cover bg-no-repeat md:bg-right-bottom bg-center md:bg-fixed flex justify-center
@@ -169,6 +181,9 @@ const SectionSeven = ({ language, colorMode, onEmailSent }: Props) => {
         <form
           className="flex flex-col md:w-[50%] w-full space-y-5"
           onSubmit={handleSubmit}
+          // Validation is handled here (with translated messages), not by the
+          // browser's tooltips; `required` stays for assistive technology.
+          noValidate
         >
           <div>
             <AnimatedContainer
@@ -250,7 +265,13 @@ const SectionSeven = ({ language, colorMode, onEmailSent }: Props) => {
               value={values.message}
               onChange={handleChange}
               onBlur={handleBlur}
+              aria-invalid={!!errorFor("message")}
+              aria-describedby="message-error"
+              required
             />
+            <div id="message-error" className={errorClass}>
+              {errorFor("message")}
+            </div>
           </div>
 
           {status === "error" && (
@@ -260,7 +281,10 @@ const SectionSeven = ({ language, colorMode, onEmailSent }: Props) => {
                 language === "ar" ? "arabic text-right" : ""
               }`}
             >
-              {t.sendFailed}
+              {t.sendFailed}{" "}
+              <a href={mailtoHref} className="underline underline-offset-2 text-[#f0d898]">
+                {t.emailDirect}
+              </a>
             </p>
           )}
 

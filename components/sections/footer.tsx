@@ -5,16 +5,16 @@ import { AiOutlineMail } from "react-icons/ai";
 import { sendGAEvent } from "@next/third-parties/google";
 import type { ColorMode, Language } from "@/lib/preferences";
 import SectionHeading from "@/components/shared/SectionHeading";
-import { SOCIAL_PROFILES } from "@/lib/site";
+import { CONTACT_EMAIL, SOCIAL_PROFILES } from "@/lib/site";
 
 type Props = {
   colorMode: ColorMode;
   language: Language;
 };
 
-const EMAIL = "ismaildxx@gmail.com";
 const PHONE = "+971506491630";
-const CV_PATH = "/Ismail-Hussein-CV.pdf";
+// Always the latest CV: uploaded in the Studio, or the bundled copy.
+const CV_PATH = "/cv";
 
 const icons = { LinkedIn: FaLinkedin, GitHub: FaGithub, Instagram: FaInstagram };
 const socials = SOCIAL_PROFILES.map((profile) => ({ ...profile, Icon: icons[profile.label] }));
@@ -52,12 +52,12 @@ const Footer = ({ colorMode, language }: Props) => {
             {language === "en" ? "Contact Me" : "كلمني يا باشا"}
           </SectionHeading>
           <a
-            href={`mailto:${EMAIL}`}
+            href={`mailto:${CONTACT_EMAIL}`}
             className="flex items-center group transition-colors duration-200"
           >
             <AiOutlineMail aria-hidden="true" className={`w-5 h-5 ${iconClass}`} />
             <span className={`pl-2 group-hover:underline select-text ${textClass}`}>
-              {EMAIL}
+              {CONTACT_EMAIL}
             </span>
           </a>
           <a

@@ -16,6 +16,18 @@ export default defineConfig({
     // GROQ playground for testing queries inside the Studio.
     visionTool({ defaultApiVersion: apiVersion }),
   ],
+  document: {
+    // Site settings is a single document: open it from the sidebar; it
+    // cannot be created from the "+" menu, duplicated or deleted.
+    newDocumentOptions: (previous) =>
+      previous.filter((item) => item.templateId !== "siteSettings"),
+    actions: (previous, context) =>
+      context.schemaType === "siteSettings"
+        ? previous.filter(({ action }) =>
+            ["publish", "discardChanges", "restore"].includes(action ?? "")
+          )
+        : previous,
+  },
   schema: {
     types: schemaTypes,
     // Pre-filled starting points, so new entries land in the right place.

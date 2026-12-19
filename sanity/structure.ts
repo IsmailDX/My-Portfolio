@@ -2,6 +2,7 @@ import type { StructureBuilder, StructureResolver } from "sanity/structure";
 import {
   BookIcon,
   CaseIcon,
+  CogIcon,
   ComposeIcon,
   DocumentTextIcon,
   ImageIcon,
@@ -18,6 +19,7 @@ import {
   SKILLS_BACKGROUND_KEYS,
   SKILL_CATEGORIES,
 } from "./storyEntries";
+import { SITE_SETTINGS_ID } from "./schemaTypes/siteSettings";
 
 // Fixed slots of the story page (looked up by key): no "create" button, so
 // a duplicate cannot be added by accident.
@@ -158,6 +160,18 @@ export const structure: StructureResolver = (S) =>
       S.documentTypeListItem("projects").title("Projects").icon(RocketIcon),
 
       S.divider(),
+
+      // A single document, opened directly (no list).
+      S.listItem()
+        .id("site-settings")
+        .title("CV & site settings")
+        .icon(CogIcon)
+        .child(
+          S.document()
+            .schemaType("siteSettings")
+            .documentId(SITE_SETTINGS_ID)
+            .title("CV & site settings")
+        ),
 
       S.listItem()
         .id("all-story-entries")
