@@ -15,13 +15,6 @@ type Props = {
 type Values = { firstName: string; email: string; message: string };
 type Field = keyof Values;
 
-// EmailJS identifiers are public by design (they are used from the browser).
-const EMAILJS = {
-  serviceId: process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || "service_f8ycjfr",
-  templateId: process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || "template_q4wc9gq",
-  publicKey: process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || "4p4we3TOm95saihiw",
-};
-
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const text = {
@@ -40,6 +33,7 @@ const text = {
     emailInvalid: "Invalid email",
     messageRequired: "Please write a message",
     sendFailed: "Your message couldn't be sent right now.",
+    tooMany: "Too many messages in a short time. Please wait a minute and try again.",
     emailDirect: "Email me directly instead",
   },
   ar: {
@@ -57,6 +51,7 @@ const text = {
     emailInvalid: "البريد الإلكتروني غير صالح",
     messageRequired: "الرجاء كتابة رسالة",
     sendFailed: "تعذّر إرسال رسالتك الآن.",
+    tooMany: "رسائل كثيرة خلال وقت قصير. انتظر دقيقة ثم حاول مرة أخرى.",
     emailDirect: "راسلني مباشرة عبر البريد",
   },
 } as const;
@@ -77,7 +72,11 @@ const SectionSeven = ({ language, colorMode, onEmailSent }: Props) => {
   const t = text[language];
   const [values, setValues] = useState<Values>(initialValues);
   const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
-  const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
+  const [status, setStatus] = useState<
+    "idle" | "sending" | "error" | "rateLimited"
+  >("idle");
+  // Honeypot: hidden from people, filled in by bots; the server drops those.
+  const [website, setWebsite] = useState("");
   const errors = validate(values, t);
 
   const handleChange = (
@@ -101,24 +100,21 @@ const SectionSeven = ({ language, colorMode, onEmailSent }: Props) => {
 
     setStatus("sending");
     try {
-      const response = await fetch(
-        "https://api.emailjs.com/api/v1.0/email/send",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            service_id: EMAILJS.serviceId,
-            template_id: EMAILJS.templateId,
-            user_id: EMAILJS.publicKey,
-            template_params: {
-              from_name: values.firstName.trim(),
-              from_email: values.email.trim(),
-              to_name: "Mr. Ismail the Great",
-              message: values.message,
-            },
-          }),
-        }
-      );
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: values.firstName.trim(),
+          email: values.email.trim(),
+          message: values.message.trim(),
+          language,
+          website,
+        }),
+      });
+      if (response.status === 429) {
+        setStatus("rateLimited");
+        return;
+      }
       if (!response.ok) throw new Error(await response.text());
 
       setValues(initialValues);
@@ -273,6 +269,31 @@ const SectionSeven = ({ language, colorMode, onEmailSent }: Props) => {
               {errorFor("message")}
             </div>
           </div>
+
+          {/* Off-screen rather than display:none, which some bots skip. */}
+          <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
+            <label htmlFor="website">Website</label>
+            <input
+              type="text"
+              id="website"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              value={website}
+              onChange={(event) => setWebsite(event.target.value)}
+            />
+          </div>
+
+          {status === "rateLimited" && (
+            <p
+              role="alert"
+              className={`text-red-500 text-sm ${
+                language === "ar" ? "arabic text-right" : ""
+              }`}
+            >
+              {t.tooMany}
+            </p>
+          )}
 
           {status === "error" && (
             <p

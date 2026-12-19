@@ -62,7 +62,7 @@ The site runs on Cloudflare Workers through the [OpenNext adapter](https://openn
 - **Page cache:** Next.js ISR data lives in two KV namespaces (`NEXT_INC_CACHE_KV`, `NEXT_TAG_CACHE_KV`). Everything fits the free Workers plan.
 - **Size limit:** the free plan allows a 3 MiB (gzipped) Worker; this one is about 1.4 MiB. Sanity Studio loads only in the browser (`next/dynamic` with `ssr: false`) to stay out of the Worker. Keep it that way.
 - **Adapter version:** `@opennextjs/cloudflare` is pinned to 1.14.10, the last release that supports Next.js 14. Upgrading Next.js to 15.5+ unlocks newer releases.
-- **Secrets:** `npx wrangler secret put SANITY_REVALIDATE_SECRET`. For `npm run preview`, put the same value in `.dev.vars` (git-ignored).
+- **Secrets:** `npx wrangler secret put SANITY_REVALIDATE_SECRET` and `npx wrangler secret put RESEND_API_KEY`. For `npm run preview`, put the same value in `.dev.vars` (git-ignored).
 - **Auto-deploy on push (optional):** Cloudflare dashboard → Workers & Pages → `ismail-portfolio` → Settings → Builds → Connect the GitHub repo. Build command `npx opennextjs-cloudflare build`, deploy command `npx opennextjs-cloudflare deploy`.
 
 ## How content flows
@@ -81,6 +81,16 @@ The site runs on Cloudflare Workers through the [OpenNext adapter](https://openn
    - Projection: `{_type}`
    - HTTP method: `POST`, Secret: the same value as above
 3. Publishing in the Studio now updates the live site within seconds.
+
+## Contact form
+
+The form posts to `/api/contact`, which emails the message with [Resend](https://resend.com) (free: 3,000 emails a month, 100 a day). The visitor's address is set as Reply-To, so replying answers them directly.
+
+1. Sign up at resend.com with **ismaildxx@gmail.com** and create an API key (permission "Sending access").
+2. Store it on the Worker: `npx wrangler secret put RESEND_API_KEY`. For `npm run preview`, also put it in `.dev.vars`.
+3. Without a verified domain, Resend sends from `onboarding@resend.dev` and only to the address the Resend account was created with. To send from your own address, verify a domain in Resend and set `CONTACT_FROM`.
+
+Spam protection: a hidden honeypot field, server-side validation, and a limit of 5 messages a minute per visitor (`CONTACT_RATE_LIMITER` in `wrangler.jsonc`). If sending fails, the form offers a pre-filled "email me directly" link instead.
 
 ## Look and feel
 
@@ -104,4 +114,4 @@ Fixed entries show a clear title (e.g. "Hero · Dark mode") and a note saying wh
 
 ## Environment variables
 
-See [`.env.example`](.env.example). All are optional except `SANITY_REVALIDATE_SECRET`, which is needed only for the webhook.
+See [`.env.example`](.env.example). All are optional except two secrets: `SANITY_REVALIDATE_SECRET` (the webhook) and `RESEND_API_KEY` (the contact form).
