@@ -94,7 +94,7 @@ export default function HomeScreen() {
   return (
     <main
       ref={mainRef}
-      className="w-full h-[100dvh] flex justify-center items-center relative overflow-hidden"
+      className="er-cursor w-full h-[100dvh] flex justify-center items-center relative overflow-hidden"
     >
       <LoadingScreen done={ready} />
       <div className="w-full h-full bg-black absolute -z-50" />

@@ -24,6 +24,18 @@ const nextConfig = {
     // Only bundle the icons/modules actually imported.
     optimizePackageImports: ["react-icons", "swiper"],
   },
+  async redirects() {
+    return [
+      // Old story URLs (shared links, search results) move permanently.
+      { source: "/myStory/ar", destination: "/ar/story", permanent: true },
+      { source: "/myStory/:path*", destination: "/story", permanent: true },
+      { source: "/mystory/ar", destination: "/ar/story", permanent: true },
+      { source: "/mystory/:path*", destination: "/story", permanent: true },
+      // Guessable variants.
+      { source: "/en/story", destination: "/story", permanent: true },
+      { source: "/ar", destination: "/ar/story", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

@@ -36,6 +36,16 @@ const EMAIL_SCREEN_MS = 5000;
 const AllSections = ({ data, language }: Props) => {
   const { colorMode, hydrated, setLanguage } = usePreferences();
 
+  // The root layout is shared, so mark the document's language here for
+  // screen readers and browser translation (the server HTML also carries
+  // lang on this page's wrapper).
+  useEffect(() => {
+    document.documentElement.lang = language;
+    return () => {
+      document.documentElement.lang = "en";
+    };
+  }, [language]);
+
   // The loading screen stays up until everything visible on the first screen
   // has actually loaded: fonts, hero image + still frame + video, the title
   // artwork and the intro background. Only assets that exist are waited for.
@@ -84,7 +94,7 @@ const AllSections = ({ data, language }: Props) => {
   }, []);
 
   return (
-    <section>
+    <section className="er-cursor">
       <EmailScreen show={showEmail} />
       <div
         className={`relative ${
@@ -93,19 +103,15 @@ const AllSections = ({ data, language }: Props) => {
       >
         <Link
           href="/"
-          className="w-fit h-fit md:bg-transparent hover:md:bg-transparent bg-black/50 hover:bg-black/90
-                     text-white/85 hover:text-white/100 absolute top-5 left-5 py-4 pr-4 pl-2 flex justify-center
-                     items-center cursor-pointer group rounded-3xl transition-all duration-200 ease-out z-20"
+          className={`er-button group absolute top-5 left-5 z-20 !py-2 !pl-2 !pr-4 ${
+            language === "ar" ? "arabic" : ""
+          }`}
         >
           <IoIosArrowBack
             aria-hidden="true"
-            className="w-7 h-7 group-hover:w-8 group-hover:h-7 transition-all duration-100"
+            className="w-5 h-5 transition-transform duration-200 group-hover:-translate-x-0.5"
           />
-          <span
-            className={`font-bold group-hover:text-lg select-none ${
-              language === "ar" ? "arabic" : ""
-            }`}
-          >
+          <span className="select-none">
             {language === "en" ? "Go Back" : "ارجع"}
           </span>
         </Link>

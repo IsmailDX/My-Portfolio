@@ -7,6 +7,7 @@ import type { ColorMode, Language } from "@/lib/preferences";
 import { sanityLoader } from "@/lib/sanityImage";
 import border from "@/public/images/border.webp";
 import AnimatedContainer from "../shared/AnimatedContainer";
+import SectionHeading from "@/components/shared/SectionHeading";
 
 type Props = {
   items: Media[];
@@ -192,15 +193,13 @@ const SectionOne = ({
                       : "items-end arabic text-right"
                   }`}
                 >
-                  <h2
-                    className={`${
-                      language === "en" ? "text-[30px]" : "text-[35px]"
-                    } w-fit font-bold ${
-                      colorMode === "light" ? "text-black" : "text-white"
-                    }`}
+                  <SectionHeading
+                    language={language}
+                    colorMode={colorMode}
+                    className="w-full"
                   >
                     {body.header}
-                  </h2>
+                  </SectionHeading>
                   <div
                     className={`${
                       language === "en" ? "text-[16px]" : "text-[20px]"

@@ -13,6 +13,7 @@ import type { ColorMode, Language } from "@/lib/preferences";
 import { sanityLoader } from "@/lib/sanityImage";
 import malenia from "@/public/images/malenia1.webp";
 import AnimatedContainer from "../shared/AnimatedContainer";
+import SectionHeading from "@/components/shared/SectionHeading";
 
 type Props = {
   language: Language;
@@ -27,11 +28,6 @@ const SectionFive = ({ language, colorMode, certificates }: Props) => {
   const heading = (
     <>{language === "en" ? "Certificates" : "الشهادات"}</>
   );
-  const headingClass = `${colorMode === "dark" ? "text-white" : "text-black"} ${
-    language === "en"
-      ? "sm:text-[30px] text-[25px] justify-start font-bold"
-      : "sm:text-[35px] text-[30px] justify-end arabic font-normal"
-  }`;
   const arrowClass = `${
     colorMode === "dark" ? "text-white" : "text-black"
   } md:w-[60px] md:h-[60px] w-[40px] h-[40px]`;
@@ -53,11 +49,13 @@ const SectionFive = ({ language, colorMode, certificates }: Props) => {
           className={`w-fit h-fit`}
           once
         >
-          <h2
-            className={`lg:w-full lg:h-fit lg:opacity-100 opacity-0 w-0 h-0 lg:absolute lg:top-0 lg:pt-[3%] lg:z-20 sm:pl-0 pl-1 ${headingClass}`}
+          <SectionHeading
+            language={language}
+            colorMode={colorMode}
+            className="lg:w-full lg:h-fit lg:flex hidden lg:absolute lg:top-0 lg:pt-[3%] lg:z-20"
           >
             {heading}
-          </h2>
+          </SectionHeading>
         </AnimatedContainer>
         <AnimatedContainer
           initialClassName="opacity-0 -mx-96"
@@ -75,9 +73,13 @@ const SectionFive = ({ language, colorMode, certificates }: Props) => {
           />
         </AnimatedContainer>
         <div className="overflow-hidden pt-[2%] w-fit h-full flex flex-col lg:items-end items-center justify-center gap-7">
-          <h2 aria-hidden="true" className={`lg:w-0 lg:h-0 w-fit h-fit ${headingClass}`}>
+          <SectionHeading
+            language={language}
+            colorMode={colorMode}
+            className="lg:hidden w-full"
+          >
             {heading}
-          </h2>
+          </SectionHeading>
           <div className="lg:w-[50%] w-full overflow-hidden">
             <Swiper
               loop={true}

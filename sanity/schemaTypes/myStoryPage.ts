@@ -1,103 +1,162 @@
 import { defineField, defineType } from "sanity";
 import { ComposeIcon } from "@sanity/icons";
+import { joinSubtitle, languageLabel, legacyBlurField } from "./shared";
+import { EntryNameInput } from "../components/EntryNameInput";
+import { HeaderInput } from "../components/HeaderInput";
 import {
-  imageField,
-  joinSubtitle,
-  languageField,
-  languageLabel,
-  legacyBlurField,
-} from "./shared";
+  SKILL_CATEGORIES,
+  STORY_ENTRIES,
+  isIntroText,
+  isKnownEntry,
+  isSkillCard,
+  skillCategoryLabel,
+} from "../storyEntries";
 
 const TYPE_LABELS: Record<string, string> = {
   media: "Hero media",
-  content: "Content / skill",
+  content: "Text or skill card",
   ColorImage: "Section image",
 };
 
+type Doc = { type?: string; name?: string; language?: string } | undefined;
+const doc = (value: unknown) => value as Doc;
+
+// Entries the site looks up by key: their key, kind, theme and language are
+// locked so they cannot be disconnected from the page by accident.
+const lockedForKnownEntries = ({ document }: { document?: unknown }) =>
+  isKnownEntry(doc(document)?.name);
+
 export const myStoryPage = defineType({
   name: "myStoryPage",
-  title: "Story page",
+  title: "Story page entry",
   type: "document",
   icon: ComposeIcon,
+  description:
+    "Images, text and skill cards of the story page. Most entries are fixed slots; skill cards can be added freely.",
   fields: [
-    defineField({
-      name: "type",
-      title: "Type",
-      type: "string",
-      description:
-        "Hero media: hero image/video for a theme or language. Content / skill: intro text, or a skill card (Header = category). Section image: background image used by a section.",
-      options: {
-        list: [
-          { title: TYPE_LABELS.media, value: "media" },
-          { title: TYPE_LABELS.content, value: "content" },
-          { title: TYPE_LABELS.ColorImage, value: "ColorImage" },
-        ],
-        layout: "radio",
-      },
-      validation: (rule) => rule.required(),
-    }),
     defineField({
       name: "name",
       title: "Name",
       type: "string",
       description:
-        "Some entries are looked up by name, so keep these exact: section1Body-en / section1Body-ar (intro text), section1BodyImage-1-dark / -light, section2BackImage-1-dark / -light. For skill cards this is the skill shown on the card.",
+        "For a skill card: the skill shown on the card (e.g. React). Other entries use a fixed key that connects them to the site.",
+      readOnly: ({ value }) => isKnownEntry(value),
+      components: { input: EntryNameInput },
       validation: (rule) => rule.required(),
     }),
     defineField({
-      name: "colorMode",
-      title: "Color mode",
+      name: "type",
+      title: "Kind",
       type: "string",
-      description:
-        "Theme this entry belongs to. Hero media uses dark / light; the Technical skills background uses dark3 / light3.",
-      hidden: ({ document }) => document?.type === "content",
+      options: {
+        list: Object.entries(TYPE_LABELS).map(([value, title]) => ({ title, value })),
+        layout: "radio",
+        direction: "horizontal",
+      },
+      readOnly: lockedForKnownEntries,
+      validation: (rule) => rule.required(),
     }),
-    languageField,
     defineField({
       name: "header",
-      title: "Header",
+      title: "Heading or skill category",
       type: "string",
       description:
-        "Intro heading, or for skill cards the category: frontend, Data or Other.",
-      hidden: ({ document }) => document?.type !== "content",
+        "Introduction: the section heading. Skill card: the group it appears in on the site.",
+      components: { input: HeaderInput },
+      hidden: ({ document }) => doc(document)?.type !== "content",
+      validation: (rule) =>
+        rule.custom((value, context) => {
+          if (!isSkillCard(doc(context.document))) return true;
+          return SKILL_CATEGORIES.some((category) => category.value === value)
+            ? true
+            : "Choose a category for this skill card.";
+        }),
     }),
     defineField({
       name: "content",
-      title: "Content",
+      title: "Text",
       type: "array",
       of: [{ type: "block" }],
-      hidden: ({ document }) => document?.type !== "content",
+      hidden: ({ document }) => !isIntroText(doc(document)),
     }),
-    imageField,
+    defineField({
+      name: "image",
+      title: "Image",
+      type: "image",
+      description:
+        "Hero: the cut-out photo. Title art: the artwork. Skill card: the logo. Section images: the background or artwork.",
+      options: { hotspot: true },
+      hidden: ({ document }) => isIntroText(doc(document)),
+    }),
     defineField({
       name: "video",
-      title: "Video",
+      title: "Looping video",
       type: "file",
       description:
-        "Short looping MP4 (H.264, no audio, ideally under 2 MB). It autoplays muted.",
+        "Short looping MP4 (H.264, no audio, ideally under 2 MB). It autoplays muted behind the hero photo.",
       options: { accept: "video/mp4,video/webm" },
-      hidden: ({ document }) => document?.type !== "media",
+      hidden: ({ document }) => {
+        const d = doc(document);
+        return d?.type !== "media" || Boolean(d?.language);
+      },
+    }),
+    defineField({
+      name: "colorMode",
+      title: "Theme",
+      type: "string",
+      description: "Which theme (dark or light mode) shows this entry.",
+      readOnly: lockedForKnownEntries,
+      hidden: ({ document }) => {
+        const d = doc(document);
+        return d?.type === "content" || (d?.type === "media" && Boolean(d?.language));
+      },
+    }),
+    defineField({
+      name: "language",
+      title: "Language",
+      type: "string",
+      description: "Which version of the site shows this entry.",
+      options: {
+        list: [
+          { title: "English", value: "en" },
+          { title: "Arabic", value: "ar" },
+        ],
+        layout: "radio",
+        direction: "horizontal",
+      },
+      readOnly: lockedForKnownEntries,
+      hidden: ({ document }) => {
+        const d = doc(document);
+        return isSkillCard(d) || d?.type === "ColorImage" || (d?.type === "media" && !d?.language);
+      },
     }),
     legacyBlurField,
   ],
+  orderings: [
+    { title: "Name", name: "nameAsc", by: [{ field: "name", direction: "asc" }] },
+  ],
   preview: {
     select: {
-      title: "name",
+      name: "name",
       type: "type",
       language: "language",
       colorMode: "colorMode",
       header: "header",
       media: "image",
     },
-    prepare({ title, type, language, colorMode, header, media }) {
+    prepare({ name, type, language, colorMode, header, media }) {
+      const entry = name ? STORY_ENTRIES[name] : undefined;
+      if (entry) return { title: entry.title, subtitle: `Key: ${name}`, media };
+      if (isSkillCard({ type, name })) {
+        return {
+          title: name,
+          subtitle: joinSubtitle("Skill card", skillCategoryLabel(header) ?? "No category"),
+          media,
+        };
+      }
       return {
-        title,
-        subtitle: joinSubtitle(
-          TYPE_LABELS[type] ?? type,
-          header,
-          languageLabel(language),
-          colorMode?.trim()
-        ),
+        title: name,
+        subtitle: joinSubtitle(TYPE_LABELS[type] ?? type, languageLabel(language), colorMode?.trim()),
         media,
       };
     },

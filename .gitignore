@@ -32,6 +32,11 @@ yarn-error.log*
 # optimised media to upload to Sanity by hand (not part of the site)
 /sanity-uploads/
 
+# cloudflare
+.open-next
+.wrangler
+.dev.vars*
+
 # vercel
 .vercel
 

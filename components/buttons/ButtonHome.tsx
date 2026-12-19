@@ -14,9 +14,8 @@ type ButtonProps = {
   languageKey?: "en" | "ar";
 };
 
-const className = `w-full bg-[#0f0e0c]/95 hover:bg-[#3f3b2f]/95 flex justify-center items-center py-2 px-2 border-2
-border-[#6f6f63] shadow-[0_0px_3px_1px_rgba(111,111,99,1)] cursor-pointer
-focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f9e686]/70`;
+const className = `er-menu-button w-full bg-[#0f0e0c]/95 hover:bg-[#1d1a14]/95 flex justify-center items-center py-2 px-2 border-2
+border-[#6f6f63] shadow-[0_0px_3px_1px_rgba(111,111,99,1)] cursor-pointer focus:outline-none`;
 
 const ButtonHome = ({
   title,

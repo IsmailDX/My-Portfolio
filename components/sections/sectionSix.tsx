@@ -5,6 +5,7 @@ import type { Project } from "@/types/sanity";
 import type { ColorMode, Language } from "@/lib/preferences";
 import { sanityLoader } from "@/lib/sanityImage";
 import AnimatedContainer from "../shared/AnimatedContainer";
+import SectionHeading from "@/components/shared/SectionHeading";
 
 type Props = {
   language: Language;
@@ -37,17 +38,9 @@ const SectionSix = ({ language, colorMode, projects }: Props) => {
           className={`w-full h-fit`}
           once
         >
-          <h2
-            className={`w-fit h-fit ${
-              colorMode === "dark" ? "text-white" : "text-black"
-            } ${
-              language === "en"
-                ? "sm:text-[30px] text-[25px] font-bold"
-                : "sm:text-[35px] text-[30px] arabic font-normal text-right w-full"
-            }`}
-          >
+          <SectionHeading language={language} colorMode={colorMode} className="w-full">
             {language === "en" ? "Projects" : "مشاريع"}
-          </h2>
+          </SectionHeading>
         </AnimatedContainer>
         <AnimatedContainer
           initialClassName="opacity-0 -mx-36"

@@ -54,6 +54,282 @@ select:-webkit-autofill:focus {
     transition: background-color 5000s ease-in-out 0s;
 }
 
+/* ------------------------------------------------------------------ */
+/* Gilded theme: cursor, headings, buttons, embers                     */
+/* ------------------------------------------------------------------ */
+
+::selection {
+    background: rgba(214, 178, 98, 0.35);
+    color: #fff8e1;
+}
+
+html {
+    scrollbar-color: #7a6232 #0b0f14;
+}
+
+/* Gold arrow cursor on the site (not in the Studio at /admin). The hover
+   arrow glows on anything clickable; text fields keep the text cursor. */
+.er-cursor {
+    cursor: url("/cursors/arrow.png") 3 2, auto;
+    cursor: -webkit-image-set(url("/cursors/arrow.png") 1x, url("/cursors/arrow-2x.png") 2x) 3 2, auto;
+    cursor: image-set(url("/cursors/arrow.png") 1x, url("/cursors/arrow-2x.png") 2x) 3 2, auto;
+}
+
+.er-cursor :is(a, button, [role="button"], label, select, summary, .cursor-pointer, .swiper-button-next, .swiper-button-prev) {
+    cursor: url("/cursors/arrow-hover.png") 3 2, pointer;
+    cursor: -webkit-image-set(url("/cursors/arrow-hover.png") 1x, url("/cursors/arrow-hover-2x.png") 2x) 3 2, pointer;
+    cursor: image-set(url("/cursors/arrow-hover.png") 1x, url("/cursors/arrow-hover-2x.png") 2x) 3 2, pointer;
+}
+
+.er-cursor :is(input, textarea, [contenteditable="true"]) {
+    cursor: text;
+}
+
+.er-cursor :is(button, input, textarea):disabled {
+    cursor: wait;
+}
+
+.er-cursor :focus-visible {
+    outline: 1px solid rgba(226, 196, 126, 0.9);
+    outline-offset: 3px;
+}
+
+@layer components {
+    /* Section headings: gilded capitals with a rule that draws out when the
+       heading scrolls into view. */
+    .er-heading-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.6rem;
+    }
+
+    .er-heading-wrap.er-rtl {
+        align-items: flex-end;
+    }
+
+    .er-heading {
+        font-family: var(--font-mantinia), Georgia, serif;
+        font-size: clamp(1.8rem, 1.2rem + 1.6vw, 2.9rem);
+        font-weight: 400;
+        letter-spacing: 0.08em;
+        line-height: 1.15;
+        background: linear-gradient(180deg, #fbf0c9 0%, #e2c47e 48%, #a8823f 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 0 14px rgba(214, 178, 98, 0.22));
+    }
+
+    .er-heading.arabic {
+        font-family: var(--font-elmessiri), system-ui, sans-serif;
+        font-size: clamp(2rem, 1.4rem + 1.5vw, 3rem);
+        font-weight: 600;
+        letter-spacing: 0;
+    }
+
+    .er-heading.er-light {
+        background: linear-gradient(180deg, #8a6a2c 0%, #5a4115 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        filter: none;
+    }
+
+    .er-rule {
+        position: relative;
+        display: block;
+        width: min(380px, 75vw);
+        height: 10px;
+        background: linear-gradient(90deg, rgba(226, 196, 126, 0.95), rgba(226, 196, 126, 0.4) 55%, transparent) left center / 100% 1px no-repeat;
+        clip-path: inset(0 100% 0 0);
+        transition: clip-path 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s;
+    }
+
+    /* Small glowing diamond where the rule begins. */
+    .er-rule::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 2px;
+        width: 6px;
+        height: 6px;
+        background: #f0d898;
+        box-shadow: 0 0 6px rgba(240, 200, 120, 0.85);
+        transform: translateY(-50%) rotate(45deg);
+    }
+
+    .er-rtl .er-rule {
+        background: linear-gradient(270deg, rgba(226, 196, 126, 0.95), rgba(226, 196, 126, 0.4) 55%, transparent) right center / 100% 1px no-repeat;
+        clip-path: inset(0 0 0 100%);
+    }
+
+    .er-rtl .er-rule::before {
+        left: auto;
+        right: 2px;
+    }
+
+    .er-rule.er-light {
+        filter: brightness(0.62) saturate(1.2);
+    }
+
+    [data-revealed="true"] > .er-rule {
+        clip-path: inset(0 0 0 0);
+    }
+
+    /* Buttons: dark glass with a gold edge and a soft glow on hover. */
+    .er-button {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.7rem 1.4rem;
+        border: 1px solid rgba(201, 169, 97, 0.5);
+        border-radius: 2px;
+        background: linear-gradient(180deg, rgba(22, 19, 13, 0.72), rgba(9, 8, 6, 0.85));
+        color: #e9dcb5;
+        font-family: var(--font-mantinia), Georgia, serif;
+        font-size: 0.85rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        backdrop-filter: blur(8px);
+        transition: color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.15s ease;
+    }
+
+    .er-button::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(60% 130% at 50% 50%, rgba(226, 196, 126, 0.3), transparent 72%);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        pointer-events: none;
+    }
+
+    .er-button:hover,
+    .er-button:focus-visible {
+        color: #fff4d1;
+        border-color: rgba(226, 196, 126, 0.9);
+        box-shadow: 0 0 18px rgba(226, 196, 126, 0.18);
+        text-shadow: 0 0 10px rgba(255, 220, 140, 0.45);
+    }
+
+    .er-button:hover::before,
+    .er-button:focus-visible::before {
+        opacity: 1;
+    }
+
+    .er-button:active {
+        transform: translateY(1px);
+    }
+
+    .er-button:disabled {
+        opacity: 0.55;
+    }
+
+    .er-button.arabic {
+        font-family: var(--font-elmessiri), system-ui, sans-serif;
+        font-size: 1.05rem;
+        letter-spacing: 0;
+        text-transform: none;
+    }
+
+    .er-button.er-light {
+        background: rgba(255, 250, 236, 0.75);
+        border-color: rgba(122, 92, 34, 0.6);
+        color: #3b2a0c;
+    }
+
+    .er-button.er-light:hover,
+    .er-button.er-light:focus-visible {
+        color: #1f1504;
+        border-color: #8a6a2c;
+        box-shadow: 0 0 14px rgba(160, 120, 40, 0.25);
+        text-shadow: none;
+    }
+
+    /* Home menu buttons: a warm highlight swells behind the hovered option. */
+    .er-menu-button {
+        position: relative;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+    }
+
+    .er-menu-button::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(50% 140% at 50% 50%, rgba(226, 196, 126, 0.32), rgba(226, 196, 126, 0.06) 55%, transparent 80%);
+        opacity: 0;
+        transition: opacity 0.35s ease;
+        pointer-events: none;
+    }
+
+    .er-menu-button > span {
+        position: relative;
+        transition: color 0.3s ease, text-shadow 0.3s ease;
+    }
+
+    .er-menu-button:hover,
+    .er-menu-button:focus-visible {
+        border-color: #b39a5e;
+        box-shadow: 0 0 7px 1px rgba(179, 154, 94, 0.6);
+    }
+
+    .er-menu-button:hover::before,
+    .er-menu-button:focus-visible::before {
+        opacity: 1;
+    }
+
+    .er-menu-button:hover > span,
+    .er-menu-button:focus-visible > span {
+        color: #f1e3b4;
+        text-shadow: 0 0 8px rgba(255, 214, 140, 0.5);
+    }
+
+    /* Drifting embers (decorative, GPU-only: transform and opacity). */
+    .er-embers {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    .er-embers > span {
+        position: absolute;
+        bottom: -12px;
+        left: var(--x);
+        width: var(--s);
+        height: var(--s);
+        border-radius: 9999px;
+        background: radial-gradient(circle, #fff1c4 0%, #f2b14e 42%, rgba(240, 140, 40, 0) 70%);
+        opacity: 0;
+        animation: er-ember var(--d) linear var(--delay) infinite;
+        will-change: transform, opacity;
+    }
+
+    /* No work for embers in a scene that is not showing. */
+    .invisible .er-embers > span {
+        animation-play-state: paused;
+    }
+
+    @keyframes er-ember {
+        0% {
+            transform: translate3d(0, 0, 0) scale(1);
+            opacity: 0;
+        }
+        12% {
+            opacity: var(--o);
+        }
+        70% {
+            opacity: calc(var(--o) * 0.7);
+        }
+        100% {
+            transform: translate3d(var(--drift), calc(var(--rise) * -1), 0) scale(0.35);
+            opacity: 0;
+        }
+    }
+}
+
 /* Respect users who ask the OS for less motion. */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {

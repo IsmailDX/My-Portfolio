@@ -2,6 +2,7 @@
 import React from "react";
 import ButtonHome from "./ButtonHome";
 import { usePreferences } from "@/lib/preferences";
+import { STORY_PATHS } from "@/lib/site";
 
 export type Point = { x: number; y: number };
 
@@ -31,9 +32,9 @@ const AllButtons = ({ onToggleTheme, onThemeIntent }: Props) => {
       className="absolute top-[50%] sm:w-[340px] w-[70%] h-fit flex flex-col justify-center items-center space-y-3"
     >
       {language === "en" ? (
-        <ButtonHome title="Start the journey" href="/myStory/en" languageKey="en" />
+        <ButtonHome title="Start the journey" href={STORY_PATHS.en} languageKey="en" />
       ) : (
-        <ButtonHome title="ابدأ الرحلة" href="/myStory/ar" languageKey="ar" />
+        <ButtonHome title="ابدأ الرحلة" href={STORY_PATHS.ar} languageKey="ar" />
       )}
       <ButtonHome
         title={colorMode === "dark" ? "Light mode" : "Dark mode"}

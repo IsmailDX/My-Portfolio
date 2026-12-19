@@ -7,6 +7,7 @@ import { sanityLoader } from "@/lib/sanityImage";
 import preloadDark from "@/public/images/preload-index-dark.webp";
 import preloadLight from "@/public/images/preload-index-light.webp";
 import { loadKeys } from "./loadKeys";
+import Embers from "@/components/shared/Embers";
 
 type Props = {
   items: Media[];
@@ -53,6 +54,7 @@ const Index = ({ items, colorMode, onAssetLoad }: Props) => {
       className="w-full h-[100svh] fixed bg-black overflow-hidden"
     >
       <div className="w-full h-[75svh] fixed">
+        {colorMode === "dark" && <Embers count={16} rise="60svh" />}
         <div
           className={`w-full h-full flex items-end ${
             colorMode === "dark" ? "justify-start" : "justify-center"

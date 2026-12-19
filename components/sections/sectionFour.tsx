@@ -9,6 +9,7 @@ import List from "../list";
 import type { Experience } from "@/types/sanity";
 import type { ColorMode, Language } from "@/lib/preferences";
 import AnimatedContainer from "../shared/AnimatedContainer";
+import SectionHeading from "@/components/shared/SectionHeading";
 
 type Props = {
   language: Language;
@@ -41,17 +42,13 @@ const SectionFour = ({ language, colorMode, experience }: Props) => {
           className={`w-full h-fit`}
           once
         >
-          <h2
-            className={`w-full flex ${
-              colorMode === "dark" ? "text-white" : "text-black"
-            } sm:pl-0 pl-1 ${
-              language === "en"
-                ? "sm:text-[30px] text-[25px] justify-start font-bold"
-                : "sm:text-[35px] text-[30px] justify-end arabic font-normal"
-            }`}
+          <SectionHeading
+            language={language}
+            colorMode={colorMode}
+            className="w-full sm:pl-0 pl-1"
           >
             {language === "en" ? "Experience" : "الخبرة"}
-          </h2>
+          </SectionHeading>
         </AnimatedContainer>
         <div className="w-full h-full">
           <Swiper

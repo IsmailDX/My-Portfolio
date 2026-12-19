@@ -9,12 +9,17 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
     "@next/third-parties": "^14.2.35",
+    "@opennextjs/cloudflare": "1.14.10",
     "@portabletext/react": "^3.2.4",
     "@sanity/icons": "^3.8.0",
+    "@sanity/ui": "^2.16.29",
     "@sanity/vision": "^3.99.0",
     "next": "^14.2.35",
     "next-sanity": "^9.12.3",
@@ -36,6 +41,7 @@
     "postcss": "^8",
     "tailwind-scrollbar": "^3.0.5",
     "tailwindcss": "^3.3.0",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.176.0"
   }
 }

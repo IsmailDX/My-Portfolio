@@ -2,6 +2,8 @@
 import React, { useState } from "react";
 import type { ColorMode, Language } from "@/lib/preferences";
 import AnimatedContainer from "../shared/AnimatedContainer";
+import SectionHeading from "@/components/shared/SectionHeading";
+import Embers from "@/components/shared/Embers";
 
 type Props = {
   language: Language;
@@ -139,7 +141,7 @@ const SectionSeven = ({ language, colorMode, onEmailSent }: Props) => {
 
   return (
     <section
-      className="w-full h-fit bg-cover bg-no-repeat md:bg-right-bottom bg-center md:bg-fixed flex justify-center
+      className="relative w-full h-fit bg-cover bg-no-repeat md:bg-right-bottom bg-center md:bg-fixed flex justify-center
       overflow-hidden select-none bg-[#fafafa]"
       style={{
         // Same URLs as the footer's bg-parallax5/6, so the browser reuses them.
@@ -149,8 +151,9 @@ const SectionSeven = ({ language, colorMode, onEmailSent }: Props) => {
             : "url('/images/cloud.webp')",
       }}
     >
+      {colorMode === "dark" && <Embers count={18} rise="80vh" />}
       <div
-        className={`w-full max-w-[2440px] h-full flex flex-col items-start justify-center md:py-[5%] py-[6%] lg:px-32 md:px-24 px-5 space-y-[1%]`}
+        className={`relative z-[1] w-full max-w-[2440px] h-full flex flex-col items-start justify-center md:py-[5%] py-[6%] lg:px-32 md:px-24 px-5 space-y-[1%]`}
       >
         <AnimatedContainer
           initialClassName="opacity-0 -mx-36"
@@ -159,17 +162,9 @@ const SectionSeven = ({ language, colorMode, onEmailSent }: Props) => {
           className={`w-full h-fit mb-4 md:w-[50%]`}
           once
         >
-          <h2
-            className={`w-full h-fit ${
-              colorMode === "dark" ? "text-white" : "text-black"
-            } ${
-              language === "en"
-                ? "sm:text-[30px] text-[25px] font-bold"
-                : "sm:text-[35px] text-[30px] arabic font-normal text-right"
-            }`}
-          >
+          <SectionHeading language={language} colorMode={colorMode} className="w-full">
             {t.heading}
-          </h2>
+          </SectionHeading>
         </AnimatedContainer>
         <form
           className="flex flex-col md:w-[50%] w-full space-y-5"
@@ -272,13 +267,9 @@ const SectionSeven = ({ language, colorMode, onEmailSent }: Props) => {
           <button
             type="submit"
             disabled={status === "sending"}
-            className={`bg-transparent backdrop-blur-lg rounded-lg py-2 px-4 hover:bg-white/10 hover:scale-105
-              hover:text-[#f9e686]/90 transition-all duration-200 ease-out active:bg-white/30 active:text-lg focus:outline-none focus:ring-2
-               focus:ring-[#f9e686] focus:ring-opacity-50 disabled:opacity-60 disabled:cursor-wait ${
-                 colorMode === "light"
-                   ? "text-black border border-black"
-                   : "text-white border border-white"
-               } ${language === "en" ? "" : "arabic"}`}
+            className={`er-button w-full ${colorMode === "light" ? "er-light" : ""} ${
+              language === "en" ? "" : "arabic"
+            }`}
           >
             <AnimatedContainer
               initialClassName="opacity-0"

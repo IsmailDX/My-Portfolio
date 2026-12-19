@@ -6,6 +6,7 @@ import type { ColorMode, Language } from "@/lib/preferences";
 import { sanityImageUrl } from "@/lib/sanityImage";
 import SwiperComponent from "../swiper";
 import AnimatedContainer from "../shared/AnimatedContainer";
+import SectionHeading from "@/components/shared/SectionHeading";
 
 type Props = {
   colorImages: ColorImage[];
@@ -58,15 +59,13 @@ const SectionThree = ({ colorImages, language, colorMode, content }: Props) => {
             className={`w-full h-fit`}
             once
           >
-            <h2
-              className={`w-full flex text-white sm:pt-0 pt-[15%] ${
-                language === "en"
-                  ? "sm:text-[30px] text-[25px] justify-start font-bold"
-                  : "sm:text-[35px] text-[30px] justify-end arabic font-normal"
-              }`}
+            <SectionHeading
+              language={language}
+              colorMode="dark"
+              className="w-full sm:pt-0 pt-[15%]"
             >
               {language === "en" ? "Technical skills" : "المهارات التقنية"}
-            </h2>
+            </SectionHeading>
           </AnimatedContainer>
           <div
             className="w-full sm:h-full h-full sm:max-h-[400px] flex sm:flex-row sm:justify-evenly lg:items-start

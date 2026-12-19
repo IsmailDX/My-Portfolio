@@ -27,7 +27,7 @@ const LoadingScreen = ({ done = false }: Props) => {
       role="status"
       aria-live="polite"
       aria-label="Loading"
-      className={`fixed inset-0 z-30 select-none bg-black flex sm:justify-end sm:items-end justify-center items-center
+      className={`er-cursor fixed inset-0 z-30 select-none bg-black flex sm:justify-end sm:items-end justify-center items-center
       transition-opacity ease-out ${done ? "opacity-0 pointer-events-none" : "opacity-100"}`}
       style={{ transitionDuration: `${FADE_MS}ms` }}
     >

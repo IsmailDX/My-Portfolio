@@ -1,95 +1,167 @@
-import type { StructureResolver } from "sanity/structure";
+import type { StructureBuilder, StructureResolver } from "sanity/structure";
 import {
   BookIcon,
   CaseIcon,
   ComposeIcon,
   DocumentTextIcon,
-  ImagesIcon,
+  ImageIcon,
   PlayIcon,
   RocketIcon,
+  SparklesIcon,
   StarIcon,
+  WarningOutlineIcon,
 } from "@sanity/icons";
+import {
+  EDUCATION_BACKGROUND_KEYS,
+  HERO_KEYS,
+  INTRO_KEYS,
+  SKILLS_BACKGROUND_KEYS,
+  SKILL_CATEGORIES,
+} from "./storyEntries";
 
-// Sidebar grouped the way the site is laid out, instead of one flat list.
+// Fixed slots of the story page (looked up by key): no "create" button, so
+// a duplicate cannot be added by accident.
+const fixedEntries = (S: StructureBuilder, id: string, title: string, keys: string[]) =>
+  S.documentList()
+    .id(id)
+    .title(title)
+    .schemaType("myStoryPage")
+    .filter('_type == "myStoryPage" && name in $keys')
+    .params({ keys })
+    .defaultOrdering([{ field: "name", direction: "asc" }])
+    .initialValueTemplates([]);
+
+const SKILL_FILTER =
+  '_type == "myStoryPage" && type == "content" && !(name match "section1Body*")';
+
+// The sidebar follows the story page from top to bottom.
 export const structure: StructureResolver = (S) =>
   S.list()
-    .title("Portfolio")
+    .title("Ismail's Portfolio")
     .items([
       S.listItem()
-        .title("Story page")
-        .icon(ComposeIcon)
-        .child(
-          S.list()
-            .title("Story page")
-            .items([
-              S.listItem()
-                .title("Hero media")
-                .icon(PlayIcon)
-                .child(
-                  S.documentList()
-                    .title("Hero media")
-                    .filter('_type == "myStoryPage" && type == "media"')
-                ),
-              S.listItem()
-                .title("Intro text")
-                .icon(DocumentTextIcon)
-                .child(
-                  S.documentList()
-                    .title("Intro text")
-                    .filter(
-                      '_type == "myStoryPage" && type == "content" && name match "section1Body*"'
-                    )
-                ),
-              S.listItem()
-                .title("Skills")
-                .icon(StarIcon)
-                .child(
-                  S.documentList()
-                    .title("Skills")
-                    .filter(
-                      '_type == "myStoryPage" && type == "content" && !(name match "section1Body*")'
-                    )
-                    .defaultOrdering([{ field: "header", direction: "asc" }])
-                ),
-              S.listItem()
-                .title("Section images")
-                .icon(ImagesIcon)
-                .child(
-                  S.documentList()
-                    .title("Section images")
-                    .filter('_type == "myStoryPage" && type == "ColorImage"')
-                ),
-              S.divider(),
-              S.documentTypeListItem("myStoryPage").title("All story entries"),
-            ])
-        ),
-      S.divider(),
-      S.documentTypeListItem("experience")
-        .title("Experience")
-        .icon(CaseIcon),
+        .id("hero")
+        .title("Story hero")
+        .icon(PlayIcon)
+        .child(fixedEntries(S, "hero-entries", "Story hero", HERO_KEYS)),
+
       S.listItem()
-        .title("Education & certificates")
+        .id("introduction")
+        .title("Introduction")
+        .icon(DocumentTextIcon)
+        .child(fixedEntries(S, "introduction-entries", "Introduction", INTRO_KEYS)),
+
+      S.listItem()
+        .id("education")
+        .title("Education")
         .icon(BookIcon)
         .child(
           S.list()
-            .title("Education & certificates")
+            .id("education-menu")
+            .title("Education")
             .items([
               S.listItem()
-                .title("Degrees")
+                .id("degrees")
+                .title("Degrees & diplomas")
+                .icon(BookIcon)
                 .child(
                   S.documentList()
-                    .title("Degrees")
+                    .id("degrees-list")
+                    .title("Degrees & diplomas")
+                    .schemaType("education")
                     .filter('_type == "education" && type != "certificate"')
+                    .defaultOrdering([{ field: "order", direction: "asc" }])
+                    .initialValueTemplates([S.initialValueTemplateItem("education-degree")])
                 ),
               S.listItem()
-                .title("Certificates")
+                .id("education-background")
+                .title("Background image")
+                .icon(ImageIcon)
                 .child(
-                  S.documentList()
-                    .title("Certificates")
-                    .filter('_type == "education" && type == "certificate"')
-                    .defaultOrdering([{ field: "order", direction: "asc" }])
+                  fixedEntries(
+                    S,
+                    "education-background-entries",
+                    "Education background",
+                    EDUCATION_BACKGROUND_KEYS
+                  )
                 ),
             ])
         ),
+
+      S.listItem()
+        .id("skills")
+        .title("Technical skills")
+        .icon(StarIcon)
+        .child(
+          S.list()
+            .id("skills-menu")
+            .title("Technical skills")
+            .items([
+              ...SKILL_CATEGORIES.map((category) =>
+                S.listItem()
+                  .id(`skills-${category.value.toLowerCase()}`)
+                  .title(category.title)
+                  .icon(StarIcon)
+                  .child(
+                    S.documentList()
+                      .id(`skills-${category.value.toLowerCase()}-list`)
+                      .title(category.title)
+                      .schemaType("myStoryPage")
+                      .filter(`${SKILL_FILTER} && header == $category`)
+                      .params({ category: category.value })
+                      .defaultOrdering([{ field: "name", direction: "asc" }])
+                      .initialValueTemplates([
+                        S.initialValueTemplateItem("skill-card", { category: category.value }),
+                      ])
+                  )
+              ),
+              S.listItem()
+                .id("skills-uncategorised")
+                .title("Needs a category")
+                .icon(WarningOutlineIcon)
+                .child(
+                  S.documentList()
+                    .id("skills-uncategorised-list")
+                    .title("Skill cards without a valid category")
+                    .schemaType("myStoryPage")
+                    .filter(`${SKILL_FILTER} && !(header in $categories)`)
+                    .params({ categories: SKILL_CATEGORIES.map((category) => category.value) })
+                    .initialValueTemplates([])
+                ),
+              S.divider(),
+              S.listItem()
+                .id("skills-background")
+                .title("Background image")
+                .icon(ImageIcon)
+                .child(
+                  fixedEntries(S, "skills-background-entries", "Skills background", SKILLS_BACKGROUND_KEYS)
+                ),
+            ])
+        ),
+
+      S.documentTypeListItem("experience").title("Experience").icon(CaseIcon),
+
+      S.listItem()
+        .id("certificates")
+        .title("Certificates")
+        .icon(SparklesIcon)
+        .child(
+          S.documentList()
+            .id("certificates-list")
+            .title("Certificates")
+            .schemaType("education")
+            .filter('_type == "education" && type == "certificate"')
+            .defaultOrdering([{ field: "order", direction: "asc" }])
+            .initialValueTemplates([S.initialValueTemplateItem("education-certificate")])
+        ),
+
       S.documentTypeListItem("projects").title("Projects").icon(RocketIcon),
+
+      S.divider(),
+
+      S.listItem()
+        .id("all-story-entries")
+        .title("All story page entries")
+        .icon(ComposeIcon)
+        .child(S.documentTypeList("myStoryPage").title("All story page entries")),
     ]);

@@ -3,32 +3,49 @@ import type { Metadata, Viewport } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { PreferencesProvider } from "@/lib/preferences";
 import { elMessiri, mantinia, metropolis } from "./fonts";
-import { SITE_URL } from "@/lib/site";
+import { OG_IMAGE, SITE_URL } from "@/lib/site";
 
+const title = "Ismail Hussein — Software Engineer Portfolio";
 const description =
-  "A website dedicated to Ismail, showcasing his accomplishments and endeavors. Ismail is renowned for his remarkable achievements and ability to overcome challenges. However, in truth, he humbly acknowledges himself as an ordinary individual.";
+  "Portfolio of Ismail Hussein, a software engineer in the UAE building fast, polished web apps with Next.js, React and TypeScript. Start the journey through his story, skills and projects.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Ismail's Portfolio",
+    default: title,
     template: "%s | Ismail Hussein",
   },
   description,
-  applicationName: "Ismail's Portfolio",
+  applicationName: "Ismail Hussein — Portfolio",
   authors: [{ name: "Ismail Hussein", url: SITE_URL }],
+  creator: "Ismail Hussein",
+  keywords: [
+    "Ismail Hussein",
+    "software engineer",
+    "web developer",
+    "Next.js developer",
+    "React developer",
+    "UAE",
+    "Dubai",
+    "portfolio",
+  ],
   openGraph: {
     type: "website",
-    siteName: "Ismail's Portfolio",
-    title: "Ismail's Portfolio",
+    siteName: "Ismail Hussein",
+    title,
     description,
     url: "/",
+    locale: "en_US",
+    alternateLocale: "ar_AE",
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ismail's Portfolio",
+    title,
     description,
+    images: [OG_IMAGE.url],
   },
+  formatDetection: { telephone: false, email: false, address: false },
 };
 
 export const viewport: Viewport = {

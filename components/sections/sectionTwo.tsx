@@ -3,6 +3,7 @@ import type { ColorImage, Education } from "@/types/sanity";
 import type { ColorMode, Language } from "@/lib/preferences";
 import { sanityImageUrl } from "@/lib/sanityImage";
 import AnimatedContainer from "../shared/AnimatedContainer";
+import SectionHeading from "@/components/shared/SectionHeading";
 
 type Props = {
   colorImages: ColorImage[];
@@ -38,15 +39,9 @@ const SectionTwo = ({ colorImages, language, colorMode, education }: Props) => {
             className={`w-full h-fit`}
             once
           >
-            <h2
-              className={`w-full flex font-bold text-white ${
-                language === "en"
-                  ? "text-[30px] justify-start"
-                  : "text-[35px] justify-end arabic"
-              }`}
-            >
+            <SectionHeading language={language} colorMode="dark" className="w-full">
               {language === "en" ? "Education" : "التعليم"}
-            </h2>
+            </SectionHeading>
           </AnimatedContainer>
 
           <AnimatedContainer

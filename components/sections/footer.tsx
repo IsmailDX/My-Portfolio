@@ -4,6 +4,8 @@ import { FaGithub, FaPhoneAlt, FaLinkedin, FaInstagram } from "react-icons/fa";
 import { AiOutlineMail } from "react-icons/ai";
 import { sendGAEvent } from "@next/third-parties/google";
 import type { ColorMode, Language } from "@/lib/preferences";
+import SectionHeading from "@/components/shared/SectionHeading";
+import { SOCIAL_PROFILES } from "@/lib/site";
 
 type Props = {
   colorMode: ColorMode;
@@ -14,11 +16,8 @@ const EMAIL = "ismaildxx@gmail.com";
 const PHONE = "+971506491630";
 const CV_PATH = "/Ismail-Hussein-CV.pdf";
 
-const socials = [
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/ismailadel/", Icon: FaLinkedin },
-  { label: "GitHub", href: "https://github.com/IsmailDX", Icon: FaGithub },
-  { label: "Instagram", href: "https://www.instagram.com/ismaildx/", Icon: FaInstagram },
-];
+const icons = { LinkedIn: FaLinkedin, GitHub: FaGithub, Instagram: FaInstagram };
+const socials = SOCIAL_PROFILES.map((profile) => ({ ...profile, Icon: icons[profile.label] }));
 
 const Footer = ({ colorMode, language }: Props) => {
   const iconClass =
@@ -45,12 +44,16 @@ const Footer = ({ colorMode, language }: Props) => {
         }`}
       >
         <div className={`flex flex-col md:items-start items-center space-y-2`}>
-          <h2 className={`text-3xl pb-2 ${language === "ar" ? "arabic" : ""}`}>
+          <SectionHeading
+            language={language}
+            colorMode={colorMode}
+            className="w-full md:items-start items-center pb-2"
+          >
             {language === "en" ? "Contact Me" : "كلمني يا باشا"}
-          </h2>
+          </SectionHeading>
           <a
             href={`mailto:${EMAIL}`}
-            className="flex items-center group hover:scale-105 transition-all duration-100 ease-in-out"
+            className="flex items-center group transition-colors duration-200"
           >
             <AiOutlineMail aria-hidden="true" className={`w-5 h-5 ${iconClass}`} />
             <span className={`pl-2 group-hover:underline select-text ${textClass}`}>
@@ -59,7 +62,7 @@ const Footer = ({ colorMode, language }: Props) => {
           </a>
           <a
             href={`tel:${PHONE}`}
-            className="flex items-center group hover:scale-105 transition-all duration-100 ease-in-out"
+            className="flex items-center group transition-colors duration-200"
           >
             <FaPhoneAlt aria-hidden="true" className={`w-4 h-4 ${iconClass}`} />
             <span
@@ -76,13 +79,9 @@ const Footer = ({ colorMode, language }: Props) => {
               rel="noopener noreferrer"
               download="Ismail-Hussein-CV.pdf"
               onClick={() => sendGAEvent({ event: "Download CV", value: "value" })}
-              className={`block text-center w-full bg-transparent backdrop-blur-lg rounded-lg py-2 px-4 hover:bg-white/10 hover:scale-105
-                transition-all duration-200 ease-out active:bg-white/30 active:text-lg focus:outline-none focus:ring-2
-               focus:ring-[#f9e686] focus:ring-opacity-50 ${
-                 colorMode === "light"
-                   ? "text-black border border-black"
-                   : "text-white border border-white hover:text-[#f9e686]/90"
-               } `}
+              className={`er-button w-full ${colorMode === "light" ? "er-light" : ""} ${
+                language === "ar" ? "arabic" : ""
+              }`}
             >
               {language === "en" ? "Download CV" : "CV"}
             </a>

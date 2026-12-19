@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import Image, { type StaticImageData } from "next/image";
 import type { ColorMode } from "@/lib/preferences";
 import type { Point } from "@/components/buttons/AllButtons";
+import Embers from "@/components/shared/Embers";
 
 // useLayoutEffect warns during server rendering; the effect only matters on
 // the client anyway.
@@ -131,6 +132,8 @@ const ThemeLayer = ({
           className="w-full h-full object-center object-cover pointer-events-none"
         />
       )}
+
+      {theme === "dark" && <Embers count={14} rise="65vh" />}
 
       <div className="w-full h-full absolute bottom-0 flex justify-center select-none">
         <Image
