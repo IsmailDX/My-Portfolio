@@ -1,5 +1,5 @@
-// Cloudflare Worker entry: the OpenNext (Next.js) worker, plus byte-range
-// support for media files.
+// Cloudflare Worker entry: the OpenNext (Next.js) worker, plus an edge page
+// cache, canonical-host redirects and byte-range support for media files.
 //
 // Workers static assets answer a `Range` request with the whole file (200),
 // but Safari (macOS and iOS) only plays <video>/<audio> when the server
@@ -83,11 +83,125 @@ async function serveMedia(request, env) {
   });
 }
 
+// ── Edge page cache ─────────────────────────────────────────────────────
+// Cloudflare's CDN does not cache what a Worker generates, and OpenNext reads
+// pages from KV, which each location only keeps locally for ~60 s; on a quiet
+// site most visits paid a 0.5–0.9 s cold KV read. So the finished HTML of the
+// public pages is kept in this location's Cache API:
+// - a hit is answered at once;
+// - a copy older than FRESH_FOR_MS is still served, and re-rendered in the
+//   background for the next visitor (stale-while-revalidate), so edits
+//   published in Sanity show up within about a minute, as before (KV itself
+//   takes up to 60 s to reach every location);
+// - the key includes the deployed version, because the HTML names that
+//   build's script files; a deploy therefore starts with fresh copies.
+// Only full page loads are cached: Next.js client navigations (RSC requests)
+// and everything else go straight to Next.js.
+const PAGE_CACHE_HOSTS = new Set(["ismaildx.com", "localhost"]);
+const PAGE_CACHE_PATHS = new Set(["/", "/story", "/ar/story"]);
+const FRESH_FOR_MS = 30_000;
+const KEEP_FOR_SECONDS = 7 * 24 * 60 * 60;
+const CACHED_AT = "x-edge-cached-at";
+// Browsers re-check every time; the edge copy is what makes that fast.
+const CLIENT_CACHE_CONTROL = "public, max-age=0, must-revalidate";
+
+function isCacheablePageRequest(request, url) {
+  return (
+    (request.method === "GET" || request.method === "HEAD") &&
+    PAGE_CACHE_HOSTS.has(url.hostname) &&
+    PAGE_CACHE_PATHS.has(url.pathname) &&
+    !url.searchParams.has("_rsc") &&
+    !request.headers.has("rsc") &&
+    !request.headers.has("next-router-prefetch") &&
+    !request.headers.has("next-router-state-tree")
+  );
+}
+
+function pageCacheKey(url, env) {
+  const version = env.CF_VERSION_METADATA?.id ?? "dev";
+  return new Request(`${url.origin}${url.pathname}?__v=${encodeURIComponent(version)}`);
+}
+
+function isStorable(response) {
+  return (
+    response.status === 200 &&
+    (response.headers.get("content-type") || "").includes("text/html") &&
+    !response.headers.has("set-cookie") &&
+    // A copy Next.js itself marks stale is about to be replaced.
+    (response.headers.get("x-nextjs-cache") || "").toUpperCase() !== "STALE"
+  );
+}
+
+// Renders the page with Next.js and stores a copy; returns the response.
+async function renderAndStore(request, url, env, ctx, key) {
+  const response = await nextWorker.fetch(
+    new Request(`${url.origin}${url.pathname}`, { method: "GET", headers: request.headers }),
+    env,
+    ctx
+  );
+  if (!isStorable(response)) return response;
+
+  const stored = new Headers(response.headers);
+  stored.set("cache-control", `public, max-age=${KEEP_FOR_SECONDS}`);
+  stored.set(CACHED_AT, String(Date.now()));
+  stored.delete("vary");
+  const [forClient, forCache] = response.body ? response.body.tee() : [null, null];
+  ctx.waitUntil(
+    caches.default
+      .put(key, new Response(forCache, { status: 200, headers: stored }))
+      .catch(() => {})
+  );
+
+  const headers = new Headers(response.headers);
+  headers.set("cache-control", CLIENT_CACHE_CONTROL);
+  headers.set("x-edge-cache", "MISS");
+  return new Response(forClient, { status: response.status, headers });
+}
+
+async function servePage(request, url, env, ctx) {
+  const key = pageCacheKey(url, env);
+  const cached = await caches.default.match(key);
+  if (!cached) {
+    const response = await renderAndStore(request, url, env, ctx, key);
+    return request.method === "HEAD"
+      ? new Response(null, { status: response.status, headers: response.headers })
+      : response;
+  }
+
+  const age = Date.now() - Number(cached.headers.get(CACHED_AT) || 0);
+  const stale = !(age >= 0 && age < FRESH_FOR_MS);
+  if (stale) {
+    ctx.waitUntil(
+      renderAndStore(request, url, env, ctx, key)
+        .then((response) => response.body?.cancel())
+        .catch(() => {})
+    );
+  }
+
+  const headers = new Headers(cached.headers);
+  headers.delete(CACHED_AT);
+  headers.set("cache-control", CLIENT_CACHE_CONTROL);
+  headers.set("x-edge-cache", stale ? "STALE" : "HIT");
+  return new Response(request.method === "HEAD" ? null : cached.body, {
+    status: 200,
+    headers,
+  });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const redirect = canonicalRedirect(request, url);
     if (redirect) return redirect;
+
+    if (isCacheablePageRequest(request, url)) {
+      try {
+        return await servePage(request, url, env, ctx);
+      } catch {
+        // The cache is an optimisation: never let it take a page down.
+        return nextWorker.fetch(request, env, ctx);
+      }
+    }
 
     const { pathname } = url;
     if (
