@@ -42,7 +42,12 @@ export const storyPageQuery = groq`{
       *[_type == "projects" && language == $language],
     *[_type == "projects" && (language == "en" || !defined(language))]
   ) | order(coalesce(order, 999) asc, _id asc){
-    _id, projectTitle, ${image}, description, technologies, webLink, language
+    _id, projectTitle, ${image}, description, technologies, webLink, language,
+    "stack": stack[]->{ _id, name, tagColor }
+  },
+  "intro": *[_id == "siteSettings"][0]{
+    "videoDark": introVideoDark.asset->url,
+    "videoLight": introVideoLight.asset->url
   },
   "contact": *[_id == "siteSettings"][0]{
     "videoDark": contactVideoDark.asset->url,

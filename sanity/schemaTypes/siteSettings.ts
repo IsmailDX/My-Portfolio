@@ -11,12 +11,12 @@ const assetRef = (value: unknown) =>
 // Studio warns, but still lets you publish.
 const VIDEO_WARN_BYTES = 15 * 1024 * 1024;
 
-const contactVideoField = (name: string, title: string, description: string) =>
+const videoField = (name: string, title: string, fieldset: string, description: string) =>
   defineField({
     name,
     title,
     type: "file",
-    fieldset: "contact",
+    fieldset,
     description: `${description} Use an MP4 or WebM of 15 MB or less; a short, dark, slow-moving clip works best behind text. Sound is never played.`,
     options: { accept: "video/mp4,video/webm" },
     validation: (rule) => [
@@ -58,18 +58,37 @@ export const siteSettings = defineType({
           return !ref || ref.endsWith("-pdf") ? true : "Please upload a PDF file.";
         }),
     }),
-    contactVideoField(
+    videoField(
+      "introVideoDark",
+      "Introduction background video (dark mode)",
+      "intro",
+      "Plays silently behind the Introduction and Education “Status” screen in dark mode, in a loop. The left side is darkened for the text, so the scene shows best on the right. Without one, the introduction artwork is shown."
+    ),
+    videoField(
+      "introVideoLight",
+      "Introduction background video (light mode)",
+      "intro",
+      "Plays silently behind the Introduction and Education “Status” screen in light mode, in a loop. Without one, the light-mode introduction artwork is shown."
+    ),
+    videoField(
       "contactVideoDark",
       "Contact background video (dark mode)",
+      "contact",
       "Plays silently behind the contact form in dark mode, in a loop. Without one, the dark forest picture is shown."
     ),
-    contactVideoField(
+    videoField(
       "contactVideoLight",
       "Contact background video (light mode)",
+      "contact",
       "Plays silently behind the contact form in light mode, in a loop. Without one, the clouds picture is shown."
     ),
   ],
   fieldsets: [
+    {
+      name: "intro",
+      title: "Introduction section",
+      options: { collapsible: false },
+    },
     {
       name: "contact",
       title: "Contact section",
@@ -77,6 +96,6 @@ export const siteSettings = defineType({
     },
   ],
   preview: {
-    prepare: () => ({ title: "Site settings", subtitle: "CV and contact section" }),
+    prepare: () => ({ title: "Site settings", subtitle: "CV, introduction and contact videos" }),
   },
 });

@@ -4,6 +4,7 @@ import { PortableText } from "@portabletext/react";
 import type { Project } from "@/types/sanity";
 import type { ColorMode, Language } from "@/lib/preferences";
 import { sanityLoader } from "@/lib/sanityImage";
+import { projectTags } from "@/lib/projectTags";
 import AnimatedContainer from "../shared/AnimatedContainer";
 import SectionHeading from "@/components/shared/SectionHeading";
 
@@ -142,12 +143,9 @@ const SectionSix = ({ language, colorMode, projects }: Props) => {
                     className={`w-full h-fit flex gap-2 overflow-x-scroll scrollbar-thin
                      scrollbar-track-white/10 scrollbar-thumb-rounded-full pb-1 pt-3 ${scrollbar}`}
                   >
-                    {project.technologies?.map((item) => (
-                      <p
-                        key={item._key ?? item.tech}
-                        style={{ color: item.color, opacity: 0.7 }}
-                      >
-                        #{item.tech}
+                    {projectTags(project).map((tag) => (
+                      <p key={tag.key} style={{ color: tag.color, opacity: 0.7 }}>
+                        #{tag.label}
                       </p>
                     ))}
                   </div>

@@ -16,6 +16,7 @@ import type { Content, Experience, Project } from "@/types/sanity";
 import type { Language } from "@/lib/preferences";
 import { sanityLoader } from "@/lib/sanityImage";
 import { mentionsSkill, normaliseSkill, skillLore } from "@/lib/skillLore";
+import { projectTags } from "@/lib/projectTags";
 import { playSound, sounds } from "@/lib/sound";
 
 // The skills section as an Elden Ring style inventory: category tabs and an
@@ -117,7 +118,9 @@ const SkillsInventory = ({ skills, experience, projects, language }: Props) => {
             lore?.effect[language],
           projects: projects.filter(
             (project, index) =>
-              project.technologies?.some((tag) => normaliseSkill(tag.tech) === key) ||
+              projectTags(project).some(
+                (tag) => tag.key === skill._id || normaliseSkill(tag.label) === key
+              ) ||
               mentionsSkill(skill.name, projectText[index])
           ),
           roles: experience.filter((_, index) => mentionsSkill(skill.name, roleText[index])),

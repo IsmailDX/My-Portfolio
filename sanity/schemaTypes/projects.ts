@@ -29,9 +29,31 @@ export const projects = defineType({
       of: [{ type: "block" }],
     }),
     defineField({
-      name: "technologies",
-      title: "Technologies",
+      name: "stack",
+      title: "Tech stack",
       type: "array",
+      description:
+        "Shown as #tags on the card, in this order (drag to reorder). Search your skill cards or tools; if one is missing, use \"Create new\". Tag colours are set on the skill card or tool.",
+      of: [
+        defineArrayMember({
+          type: "reference",
+          to: [{ type: "myStoryPage" }, { type: "tool" }],
+          options: {
+            // Only skill cards and tools, not the other story page entries.
+            filter: '_type == "tool" || (type == "content" && !(name match "section1Body*"))',
+          },
+        }),
+      ],
+      validation: (rule) => rule.unique().error("This one is already in the stack."),
+    }),
+    defineField({
+      name: "technologies",
+      title: "Old tags (replaced by Tech stack)",
+      type: "array",
+      description:
+        "Typed-in tags from before. The card uses them only while Tech stack is empty.",
+      readOnly: true,
+      hidden: ({ value }) => !Array.isArray(value) || value.length === 0,
       of: [
         defineArrayMember({
           type: "object",

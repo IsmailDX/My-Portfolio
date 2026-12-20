@@ -3,6 +3,7 @@ import { ComposeIcon } from "@sanity/icons";
 import { joinSubtitle, languageLabel, legacyBlurField } from "./shared";
 import { EntryNameInput } from "../components/EntryNameInput";
 import { HeaderInput } from "../components/HeaderInput";
+import { TagColorInput } from "../components/TagColorInput";
 import {
   SKILL_CATEGORIES,
   STORY_ENTRIES,
@@ -90,6 +91,14 @@ export const myStoryPage = defineType({
       description: "The same, for the Arabic version. Empty uses the built-in one.",
       hidden: ({ document }) => !isSkillCard(doc(document)),
       validation: (rule) => rule.max(280),
+    }),
+    defineField({
+      name: "tagColor",
+      title: "Tag colour",
+      type: "string",
+      description: "Colour of its #tag on project cards that use this skill. Auto picks one from the name.",
+      components: { input: TagColorInput },
+      hidden: ({ document }) => !isSkillCard(doc(document)),
     }),
     defineField({
       name: "order",

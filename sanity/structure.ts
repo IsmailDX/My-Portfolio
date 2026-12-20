@@ -11,9 +11,9 @@ import {
   SparklesIcon,
   StarIcon,
   WarningOutlineIcon,
+  WrenchIcon,
 } from "@sanity/icons";
 import {
-  EDUCATION_BACKGROUND_KEYS,
   HERO_KEYS,
   INTRO_KEYS,
   SKILLS_BACKGROUND_KEYS,
@@ -74,18 +74,6 @@ export const structure: StructureResolver = (S) =>
                     .filter('_type == "education" && type != "certificate"')
                     .defaultOrdering([{ field: "order", direction: "asc" }])
                     .initialValueTemplates([S.initialValueTemplateItem("education-degree")])
-                ),
-              S.listItem()
-                .id("education-background")
-                .title("Background image")
-                .icon(ImageIcon)
-                .child(
-                  fixedEntries(
-                    S,
-                    "education-background-entries",
-                    "Education background",
-                    EDUCATION_BACKGROUND_KEYS
-                  )
                 ),
             ])
         ),
@@ -158,6 +146,7 @@ export const structure: StructureResolver = (S) =>
         ),
 
       S.documentTypeListItem("projects").title("Projects").icon(RocketIcon),
+      S.documentTypeListItem("tool").title("Project tools").icon(WrenchIcon),
 
       S.divider(),
 

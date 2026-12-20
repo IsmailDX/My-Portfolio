@@ -1,18 +1,19 @@
 "use client";
 import React from "react";
 import Image from "next/image";
-import { PortableText } from "@portabletext/react";
-import type { ColorImage, Content, Media } from "@/types/sanity";
+import type { ColorImage, Content, Education, IntroSettings, Media } from "@/types/sanity";
 import type { ColorMode, Language } from "@/lib/preferences";
 import { sanityLoader } from "@/lib/sanityImage";
-import border from "@/public/images/border.webp";
 import AnimatedContainer from "../shared/AnimatedContainer";
-import SectionHeading from "@/components/shared/SectionHeading";
+import IntroScreen from "./intro/IntroScreen";
 
 type Props = {
   items: Media[];
   content: Content[];
   colorImages: ColorImage[];
+  education: Education[];
+  // Background videos uploaded in the Studio (Site settings).
+  settings?: IntroSettings;
   language: Language;
   colorMode: ColorMode;
   // True once the intro loading screen is gone, so the title art animates in
@@ -22,49 +23,19 @@ type Props = {
   onTitleArtLoad: () => void;
 };
 
-const BodyImage = ({ image }: { image: ColorImage }) => (
-  <>
-    {image.image && (
-      <Image
-        loader={sanityLoader}
-        src={image.image}
-        alt=""
-        width={1000}
-        height={1000}
-        sizes="(max-width: 640px) 90vw, 45vw"
-        className="w-full h-full object-cover select-none"
-        placeholder={image.lqip ? "blur" : "empty"}
-        blurDataURL={image.lqip}
-      />
-    )}
-    <Image
-      src={border}
-      alt=""
-      width={1000}
-      height={1000}
-      className="w-fit h-fit absolute lg:-top-4 -top-2 select-none"
-    />
-    <Image
-      src={border}
-      alt=""
-      width={1000}
-      height={1000}
-      className="w-fit h-fit absolute lg:-bottom-4 -bottom-2  -right-[35%] select-none"
-    />
-  </>
-);
-
 const SectionOne = ({
   items,
   content,
   colorImages,
+  education,
+  settings,
   language,
   colorMode,
   introReady,
   onTitleArtLoad,
 }: Props) => {
   const hero = items.find((item) => item.language === language);
-  const bodyImage = colorImages.find(
+  const background = colorImages.find(
     (item) => item.name === `section1BodyImage-1-${colorMode}`
   );
   const body = content.find((item) => item.name === `section1Body-${language}`);
@@ -78,6 +49,14 @@ const SectionOne = ({
           colorMode === "dark" ? " bg-parallax" : ""
         }`}
       >
+        {/* Softens the edge where the hero meets this band: the bottom of the
+            hero fades into the band's own colour. */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute bottom-full inset-x-0 h-[16svh] bg-gradient-to-b from-transparent ${
+            colorMode === "dark" ? "to-[#0c151b]" : "to-white"
+          }`}
+        />
         {/* Slides in with a transform rather than a margin: same motion, but
             it doesn't re-layout the page every frame (no layout shift). */}
         <AnimatedContainer
@@ -116,130 +95,19 @@ const SectionOne = ({
           )}
         </AnimatedContainer>
         <div className="relative w-full h-full max-w-[2440px]">
-          <AnimatedContainer
-            initialClassName="opacity-0"
-            transitionClassName="transition-all duration-[700ms]"
-            whileInViewClassName="opacity-100"
-            className={`w-full h-fit absolute sm:top-44 top-24 flex flex-col justify-center items-center text-center`}
-            once
-          >
-            {language === "ar" ? (
-              <>
-                <h1 className={`sm:text-[45px] text-4xl ${colorMode} arabic pt-5`}>
-                  إسماعيل حسين
-                </h1>
-                <p className={`text-[#dab05e] sm:text-xl text-lg arabic`}>
-                  مبرمج تطبيقات
-                </p>
-              </>
-            ) : (
-              <>
-                <h1 className={`sm:text-[45px] text-3xl ${colorMode} font-bold`}>
-                  Ismail Hussein
-                </h1>
-                <p
-                  className={`text-[#dab05e] font-mantinia sm:text-xl text-lg uppercase`}
-                >
-                  Software Developer
-                </p>
-              </>
-            )}
-          </AnimatedContainer>
-
-          <div
-            className={`relative pt-52 sm:pb-20 pb-10 sm:top-[37%] top-[22%] lg:px-[90px] md:px-[80px] sm:px-[40px] px-[20px]
-            w-full h-fit flex sm:flex-row flex-col sm:items-start ${
-              language === "en"
-                ? "items-start sm:pt-72 "
-                : "items-end sm:pt-80 pt-0"
-            }
-            md:space-x-30 sm:space-x-10 space-y-10 overflow-hidden`}
-          >
-            {/* Arabic layout: image on the left (hidden on mobile). */}
-            {bodyImage && (
-              <AnimatedContainer
-                initialClassName="sm:opacity-0 sm:-ml-48"
-                transitionClassName="sm:transition-all sm:duration-[600ms]"
-                whileInViewClassName="sm:opacity-100 sm:ml-0"
-                className={`h-fit ${
-                  language === "en"
-                    ? "opacity-0 w-0 h-0"
-                    : "sm:opacity-100 sm:w-full sm:h-[500px] w-0 h-0"
-                }`}
-                once
-              >
-                <div
-                  className={`relative ${
-                    language === "en"
-                      ? "sm:opacity-0 opacity-100 sm:w-[0px] sm:h-[0px] w-0"
-                      : "opacity-100 sm:w-full sm:h-[500px] w-0 h-0"
-                  }`}
-                >
-                  {language === "ar" && <BodyImage image={bodyImage} />}
-                </div>
-              </AnimatedContainer>
-            )}
-
-            {body && (
-              <AnimatedContainer
-                initialClassName="opacity-0 -ml-48"
-                transitionClassName="transition-all duration-[600ms] delay-[300ms]"
-                whileInViewClassName="opacity-100 ml-0"
-                className={`lg:w-[60%] w-fit h-fit`}
-                once
-              >
-                <div
-                  className={`flex flex-col w-fit h-full pt-5 space-y-6 ${
-                    language === "en"
-                      ? "items-start justify-start"
-                      : "items-end arabic text-right"
-                  }`}
-                >
-                  <SectionHeading
-                    language={language}
-                    colorMode={colorMode}
-                    className="w-full"
-                  >
-                    {body.header}
-                  </SectionHeading>
-                  <div
-                    className={`${
-                      language === "en" ? "text-[16px]" : "text-[20px]"
-                    } max-w-[520px] ${
-                      colorMode === "light" ? "text-black" : "text-white"
-                    }`}
-                  >
-                    {body.content && <PortableText value={body.content} />}
-                  </div>
-                </div>
-              </AnimatedContainer>
-            )}
-
-            {/* English layout (and all mobile): image on the right/below. */}
-            {bodyImage && (
-              <AnimatedContainer
-                initialClassName="opacity-0 -mr-48"
-                transitionClassName="transition-all duration-[600ms] delay-[400ms]"
-                whileInViewClassName="opacity-100 mr-0"
-                className={`w-full h-fit ${
-                  language === "en"
-                    ? "opacity-100 sm:w-full sm:h-[500px] w-full h-[150px]"
-                    : "sm:opacity-0 opacity-100 sm:w-[0px] sm:h-[0px] w-full h-[150px]"
-                }`}
-                once
-              >
-                <div
-                  className={`relative ${
-                    language === "en"
-                      ? "opacity-100 sm:w-full sm:h-[500px] w-full h-[150px]"
-                      : "sm:opacity-0 opacity-100 sm:w-[0px] sm:h-[0px] w-full h-[150px]"
-                  }`}
-                >
-                  <BodyImage image={bodyImage} />
-                </div>
-              </AnimatedContainer>
-            )}
-          </div>
+          {/* Introduction and Education as a site-of-grace menu over a looping
+              scene, with the name in its title bar. It starts under the title
+              art: the scene fades in out of the cloud band, so the hero flows
+              into it without an edge. */}
+          <div aria-hidden="true" className="sm:h-36 h-24" />
+          <IntroScreen
+            body={body}
+            education={education}
+            background={background}
+            settings={settings}
+            language={language}
+            colorMode={colorMode}
+          />
         </div>
       </div>
     </section>

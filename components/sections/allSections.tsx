@@ -15,7 +15,6 @@ import SmoothScroll from "@/components/shared/SmoothScroll";
 import DeferredBackgrounds from "@/components/shared/DeferredBackgrounds";
 import Index from "./index";
 import SectionOne from "./sectionOne";
-import SectionTwo from "./sectionTwo";
 import SectionThree from "./sectionThree";
 import SectionFour from "./sectionFour";
 import SectionFive from "./sectionFive";
@@ -137,16 +136,12 @@ const AllSections = ({ data, language }: Props) => {
             items={data.media}
             content={data.content}
             colorImages={data.colorImages}
+            education={data.education}
+            settings={data.intro}
             language={language}
             colorMode={colorMode}
             introReady={ready}
             onTitleArtLoad={handleTitleArtLoad}
-          />
-          <SectionTwo
-            colorImages={data.colorImages}
-            language={language}
-            colorMode={colorMode}
-            education={data.education}
           />
           <SectionThree
             colorImages={data.colorImages}

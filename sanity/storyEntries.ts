@@ -31,19 +31,11 @@ export const STORY_ENTRIES: Record<string, StoryEntry> = {
   },
   "section1BodyImage-1-dark": {
     title: "Introduction artwork · Dark mode",
-    where: "The artwork beside the introduction text, in dark mode.",
+    where: "The background of the Introduction and Education screen in dark mode, shown when no dark-mode video is uploaded (Site settings) and while it loads.",
   },
   "section1BodyImage-1-light": {
     title: "Introduction artwork · Light mode",
-    where: "The artwork beside the introduction text, in light mode.",
-  },
-  "section2BackImage-1-dark": {
-    title: "Education background · Dark mode",
-    where: "The background behind the Education section, in dark mode.",
-  },
-  "section2BackImage-1-light": {
-    title: "Education background · Light mode",
-    where: "The background behind the Education section, in light mode.",
+    where: "The background of the Introduction and Education screen in light mode, shown when no light-mode video is uploaded (Site settings) and while it loads.",
   },
   "section3BodyImage-1-dark": {
     title: "Skills background · Dark mode",
@@ -62,7 +54,6 @@ export const INTRO_KEYS = [
   "section1BodyImage-1-dark",
   "section1BodyImage-1-light",
 ];
-export const EDUCATION_BACKGROUND_KEYS = ["section2BackImage-1-dark", "section2BackImage-1-light"];
 export const SKILLS_BACKGROUND_KEYS = ["section3BodyImage-1-dark", "section3BodyImage-1-light"];
 
 // `header` of a skill card decides which group of the Technical skills

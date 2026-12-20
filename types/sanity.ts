@@ -62,10 +62,19 @@ export type Project = SanityImage & {
   _id: string;
   projectTitle: string;
   description?: PortableTextBlock[];
+  /** Picked skill cards and tools (null where a reference is unpublished). */
+  stack?: ({ _id: string; name?: string; tagColor?: string } | null)[] | null;
+  /** Typed-in tags from before the stack picker; used while stack is empty. */
   technologies?: { _key?: string; tech: string; color?: string }[];
   webLink?: string;
   language?: string;
 };
+
+/** Introduction "Status" screen backgrounds from Site settings. */
+export type IntroSettings = {
+  videoDark?: string | null;
+  videoLight?: string | null;
+} | null;
 
 /** Contact section backgrounds from Site settings (null if never saved). */
 export type ContactSettings = {
@@ -81,5 +90,6 @@ export type StoryPageData = {
   certificates: Certificate[];
   experience: Experience[];
   projects: Project[];
+  intro?: IntroSettings;
   contact?: ContactSettings;
 };

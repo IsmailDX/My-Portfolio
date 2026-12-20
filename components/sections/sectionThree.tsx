@@ -32,6 +32,7 @@ const SectionThree = ({
 
   return (
     <section
+      id="skills"
       data-defer-bg
       className="relative w-full overflow-hidden lg:min-h-[100svh] flex flex-col justify-center"
     >

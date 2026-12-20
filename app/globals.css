@@ -83,16 +83,18 @@ html {
 /* In-game style cursors on the site (not in the Studio at /admin): an olive
    arrow with a parchment rim, and a pointing hand on anything clickable.
    Text fields keep the text cursor. Drawn in public/cursors/*.svg. */
+/* Each rule lists the sharp 1x/2x set, then the plain image, then a system
+   cursor: a browser that can't draw one entry moves on to the next. */
 .er-cursor {
     cursor: url("/cursors/arrow.png") 3 2, auto;
-    cursor: -webkit-image-set(url("/cursors/arrow.png") 1x, url("/cursors/arrow-2x.png") 2x) 3 2, auto;
-    cursor: image-set(url("/cursors/arrow.png") 1x, url("/cursors/arrow-2x.png") 2x) 3 2, auto;
+    cursor: -webkit-image-set(url("/cursors/arrow.png") 1x, url("/cursors/arrow-2x.png") 2x) 3 2, url("/cursors/arrow.png") 3 2, auto;
+    cursor: image-set(url("/cursors/arrow.png") 1x, url("/cursors/arrow-2x.png") 2x) 3 2, url("/cursors/arrow.png") 3 2, auto;
 }
 
 .er-cursor :is(a, button, [role="button"], label, select, summary, .cursor-pointer, .swiper-button-next, .swiper-button-prev, .mySwiper4 .swiper-slide) {
     cursor: url("/cursors/hand.png") 12 2, pointer;
-    cursor: -webkit-image-set(url("/cursors/hand.png") 1x, url("/cursors/hand-2x.png") 2x) 12 2, pointer;
-    cursor: image-set(url("/cursors/hand.png") 1x, url("/cursors/hand-2x.png") 2x) 12 2, pointer;
+    cursor: -webkit-image-set(url("/cursors/hand.png") 1x, url("/cursors/hand-2x.png") 2x) 12 2, url("/cursors/hand.png") 12 2, pointer;
+    cursor: image-set(url("/cursors/hand.png") 1x, url("/cursors/hand-2x.png") 2x) 12 2, url("/cursors/hand.png") 12 2, pointer;
 }
 
 .er-cursor :is(input, textarea, [contenteditable="true"]) {
@@ -754,5 +756,315 @@ html {
         transition-duration: 0.01ms !important;
         transition-delay: 0ms !important;
         scroll-behavior: auto !important;
+    }
+}
+
+/* ── Introduction: a site-of-grace menu (components/sections/intro/IntroScreen.tsx)
+   Modelled on the menu you get when resting at a grace: the scene plays
+   full-screen, a warm dark panel on the start side holds a title bar with a
+   framed icon, the lore and the education rows, with button prompts at the
+   foot. The scene is masked at the top so it rises out of the cloud band
+   under the name, and darkens at the bottom into the next section. Logical
+   properties mirror it for Arabic (dir="rtl"). */
+.er-intro {
+    --in-text: #ddd5c1;
+    --in-dim: #a69e89;
+    --in-head: #eee6d1;
+    --in-line: rgba(214, 200, 160, 0.2);
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    width: 100%;
+    color: var(--in-text);
+    font-family: var(--font-garamond), Georgia, serif;
+}
+.er-intro.arabic { font-family: var(--font-elmessiri), system-ui, sans-serif; }
+
+.er-intro-media {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 min(30%, 13rem));
+    mask-image: linear-gradient(to bottom, transparent 0, #000 min(30%, 13rem));
+}
+/* Panel wash on the start side (like the grace menu), and the fall into
+   darkness at the bottom where the next section begins. */
+.er-intro-shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        linear-gradient(to bottom, transparent 70%, #0b0d10 100%),
+        linear-gradient(90deg, rgba(13, 12, 10, 0.9) 0%, rgba(13, 12, 10, 0.82) 30%, rgba(13, 12, 10, 0.42) 48%, transparent 64%);
+}
+[dir="rtl"].er-intro .er-intro-shade {
+    background:
+        linear-gradient(to bottom, transparent 70%, #0b0d10 100%),
+        linear-gradient(270deg, rgba(13, 12, 10, 0.9) 0%, rgba(13, 12, 10, 0.82) 30%, rgba(13, 12, 10, 0.42) 48%, transparent 64%);
+}
+/* The panel only darkens below the faded top, so the band above stays clean. */
+.er-intro-shade {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 min(34%, 15rem));
+    mask-image: linear-gradient(to bottom, transparent 0, #000 min(34%, 15rem));
+}
+@media (max-width: 1023px) {
+    .er-intro-shade,
+    [dir="rtl"].er-intro .er-intro-shade {
+        background:
+            linear-gradient(to bottom, rgba(13, 12, 10, 0.3) 0%, rgba(13, 12, 10, 0.62) 30%, rgba(13, 12, 10, 0.8) 60%, #0b0d10 100%);
+    }
+}
+
+.er-intro-panel {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding-top: clamp(1.25rem, 3.5vh, 2.75rem);
+    /* Room for the button prompts in the bottom corner. */
+    padding-bottom: clamp(4.75rem, 10vh, 6rem);
+}
+@media (min-width: 1024px) {
+    .er-intro-panel { width: min(46%, 720px); }
+}
+
+/* Title bar: framed icon and title on a band of light that fades out. */
+.er-intro-titlebar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.6rem clamp(1.25rem, 4vw, 3.25rem);
+    background: linear-gradient(90deg, rgba(160, 146, 108, 0.3), rgba(160, 146, 108, 0.12) 55%, transparent 95%);
+    opacity: 0;
+    transform: translateX(-24px);
+    transition: opacity 0.8s ease-out, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+[dir="rtl"] .er-intro-titlebar {
+    background: linear-gradient(270deg, rgba(160, 146, 108, 0.3), rgba(160, 146, 108, 0.12) 55%, transparent 95%);
+    transform: translateX(24px);
+}
+.er-intro-titlebar::before,
+.er-intro-titlebar::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(225, 210, 170, 0.45), transparent 80%);
+}
+.er-intro-titlebar::before { top: 0; }
+.er-intro-titlebar::after { bottom: 0; }
+[dir="rtl"] .er-intro-titlebar::before,
+[dir="rtl"] .er-intro-titlebar::after {
+    background: linear-gradient(270deg, rgba(225, 210, 170, 0.45), transparent 80%);
+}
+.er-intro-icon {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    flex: none;
+    border: 1px solid rgba(210, 192, 145, 0.6);
+    background: radial-gradient(circle at 50% 45%, rgba(130, 116, 84, 0.55), rgba(18, 16, 12, 0.92));
+    box-shadow: inset 0 0 0 2px rgba(10, 9, 7, 0.7), 0 0 14px rgba(0, 0, 0, 0.5);
+}
+.er-intro-icon svg {
+    width: 34px;
+    height: 34px;
+    fill: #f3e6bf;
+    stroke: #d9cba3;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 5px rgba(255, 220, 150, 0.7));
+}
+.er-intro-title {
+    font-size: clamp(1.75rem, 1.35rem + 1.1vw, 2.4rem);
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--in-head);
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
+}
+.er-intro.arabic .er-intro-title { font-weight: 600; line-height: 1.35; }
+/* The role under the name, in the gold of the title art. */
+.er-intro-role {
+    margin-top: 0.2rem;
+    font-size: clamp(0.82rem, 0.78rem + 0.2vw, 0.95rem);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #dab05e;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+.er-intro.arabic .er-intro-role { font-size: clamp(1rem, 0.95rem + 0.2vw, 1.12rem); letter-spacing: 0; }
+
+.er-intro-body {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.75rem, 4vh, 2.5rem);
+    margin-top: clamp(1.5rem, 3.5vh, 2.25rem);
+    padding-inline: clamp(1.75rem, 6vw, 5rem) clamp(1.25rem, 3vw, 2.5rem);
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.8s ease-out 0.3s, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s;
+}
+.er-intro-label + .er-intro-lore { margin-top: 0.9rem; }
+.er-intro-lore {
+    max-width: 34rem;
+    font-size: clamp(1.06rem, 1rem + 0.3vw, 1.22rem);
+    line-height: 1.62;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+}
+.er-intro.arabic .er-intro-lore { font-size: clamp(1.12rem, 1.05rem + 0.3vw, 1.32rem); line-height: 1.85; }
+.er-intro-lore p + p { margin-top: 0.85em; }
+
+/* Section label, like the boxed "Night" line above the grace menu. */
+.er-intro-label {
+    position: relative;
+    margin-bottom: 0.4rem;
+    padding: 0.3rem 0.9rem;
+    font-size: clamp(1.05rem, 1rem + 0.25vw, 1.2rem);
+    font-weight: 400;
+    color: var(--in-head);
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.2) 70%, transparent);
+}
+[dir="rtl"] .er-intro-label { background: linear-gradient(270deg, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.2) 70%, transparent); }
+.er-intro-label::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--in-line), transparent 85%);
+}
+.er-intro-menu ul { margin: 0; padding: 0; list-style: none; }
+
+/* Menu rows with hairline separators; the pointed-at row lights up like the
+   in-game cursor ("Pass time"). */
+.er-intro-row {
+    position: relative;
+    isolation: isolate;
+    padding: 0.65rem 0.9rem;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.7s ease-out, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.er-intro-row::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--in-line), transparent 85%);
+}
+[dir="rtl"] .er-intro-row::after,
+[dir="rtl"] .er-intro-label::after { background: linear-gradient(270deg, var(--in-line), transparent 85%); }
+.er-intro-row::before {
+    content: "";
+    position: absolute;
+    inset: 0 -0.4rem;
+    z-index: -1;
+    background:
+        linear-gradient(90deg, rgba(232, 220, 185, 0.5), rgba(232, 220, 185, 0.1) 75%, transparent) top / 100% 1px no-repeat,
+        linear-gradient(90deg, rgba(232, 220, 185, 0.5), rgba(232, 220, 185, 0.1) 75%, transparent) bottom / 100% 1px no-repeat,
+        linear-gradient(90deg, rgba(196, 182, 142, 0.32), rgba(196, 182, 142, 0.12) 65%, transparent);
+    opacity: 0;
+    transition: opacity 0.25s ease-out;
+}
+[dir="rtl"] .er-intro-row::before {
+    background:
+        linear-gradient(270deg, rgba(232, 220, 185, 0.5), rgba(232, 220, 185, 0.1) 75%, transparent) top / 100% 1px no-repeat,
+        linear-gradient(270deg, rgba(232, 220, 185, 0.5), rgba(232, 220, 185, 0.1) 75%, transparent) bottom / 100% 1px no-repeat,
+        linear-gradient(270deg, rgba(196, 182, 142, 0.32), rgba(196, 182, 142, 0.12) 65%, transparent);
+}
+.er-intro-row:hover::before { opacity: 1; }
+.er-intro-row-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+}
+.er-intro-row-title {
+    font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
+    color: var(--in-head);
+}
+.er-intro-row-meta {
+    margin-top: 0.15rem;
+    font-size: clamp(0.92rem, 0.9rem + 0.15vw, 1rem);
+    color: var(--in-dim);
+}
+.er-intro-row-date {
+    flex: none;
+    font-size: clamp(0.92rem, 0.9rem + 0.15vw, 1rem);
+    color: var(--in-dim);
+    text-align: end;
+}
+
+/* Button prompts in the bottom corner (end side), as in the game's menus. */
+.er-intro-prompts {
+    position: absolute;
+    bottom: clamp(1.25rem, 4vh, 2.25rem);
+    inset-inline-end: clamp(1.25rem, 4vw, 3.25rem);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.4rem 1.5rem;
+    opacity: 0;
+    transition: opacity 0.8s ease-out 0.9s;
+}
+.er-intro-prompt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: clamp(1rem, 0.96rem + 0.2vw, 1.12rem);
+    color: var(--in-text);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+    transition: color 0.2s;
+}
+.er-intro-prompt:hover,
+.er-intro-prompt:focus-visible { color: #fff6dc; }
+.er-intro-glyph {
+    width: 1.35em;
+    height: 1.35em;
+    flex: none;
+    fill: rgba(0, 0, 0, 0.35);
+    stroke: #e6dec8;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6));
+    transition: stroke 0.2s, fill 0.2s;
+}
+.er-intro-glyph path { fill: none; }
+.er-intro-prompt:hover .er-intro-glyph { stroke: #fff2cc; fill: rgba(214, 189, 131, 0.28); }
+
+/* Phones: a tighter title bar and text. */
+@media (max-width: 640px) {
+    .er-intro-titlebar { gap: 0.8rem; padding-block: 0.5rem; }
+    .er-intro-icon { width: 48px; height: 48px; }
+    .er-intro-icon svg { width: 28px; height: 28px; }
+    .er-intro-title { font-size: 1.6rem; }
+    .er-intro-body { padding-inline: 1.5rem 1.25rem; }
+    .er-intro-lore { font-size: 1.04rem; line-height: 1.58; }
+    .er-intro-row { padding-inline: 0.6rem; }
+    .er-intro-prompts { gap: 0.3rem 1.1rem; }
+    .er-intro-prompt { font-size: 0.98rem; }
+}
+
+/* Reveal once the menu scrolls into view. */
+.er-intro[data-revealed="true"] .er-intro-titlebar,
+.er-intro[data-revealed="true"] .er-intro-body,
+.er-intro[data-revealed="true"] .er-intro-row {
+    opacity: 1;
+    transform: none;
+}
+.er-intro[data-revealed="true"] .er-intro-prompts { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+    .er-intro-titlebar,
+    .er-intro-body,
+    .er-intro-row,
+    .er-intro-prompts {
+        opacity: 1;
+        transform: none;
+        transition: none;
     }
 }

@@ -7,12 +7,12 @@ import type { Language } from "@/lib/preferences";
 
 const copy = {
   en: {
-    title: "Ismail Hussein's Story — Software Engineer Portfolio",
+    title: "Ismail's Story — Software Engineer Portfolio",
     description:
       "Meet Ismail Hussein, a software engineer in the UAE building fast, polished web apps with Next.js, React and TypeScript. Explore his education, skills, experience, certificates and projects.",
   },
   ar: {
-    title: "قصة إسماعيل حسين — مهندس برمجيات",
+    title: "قصة إسماعيل — مهندس برمجيات",
     description:
       "تعرّف على إسماعيل حسين، مهندس برمجيات في الإمارات يبني تطبيقات ويب سريعة ومتقنة باستخدام Next.js وReact وTypeScript. اكتشف تعليمه ومهاراته وخبراته وشهاداته ومشاريعه.",
   },
