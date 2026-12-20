@@ -1,4 +1,7 @@
-import { createClient } from "next-sanity";
+// Import from @sanity/client, not "next-sanity": the next-sanity entry also
+// registers its live-preview and visual-editing client components, which
+// made every story page download the whole Sanity client (~60 KB) for nothing.
+import { createClient } from "@sanity/client";
 import { apiVersion, dataset, projectId } from "../env";
 
 export const client = createClient({

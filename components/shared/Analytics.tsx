@@ -13,11 +13,15 @@ export function trackEvent(name: string, params?: Record<string, unknown>) {
   window.gtag?.("event", name, params);
 }
 
-// Google Analytics, loaded once the page has finished loading and the
-// browser is idle, so its ~180 KB script never competes with the first
+// Google Analytics (~180 KB of script) loads on the visitor's first
+// interaction (mouse move, scroll, tap, key), or 5 s after the page has
+// finished loading if there is none, so it never competes with the first
 // screen. Calls made before then are queued in dataLayer and sent when it
 // arrives. Page views on client-side navigation come from GA4's enhanced
 // measurement (browser history changes).
+const INTERACTIONS = ["pointermove", "pointerdown", "keydown", "wheel", "touchstart", "scroll"];
+const FALLBACK_AFTER_LOAD_MS = 5000;
+
 const Analytics = ({ gaId }: { gaId: string }) => {
   useEffect(() => {
     window.dataLayer = window.dataLayer || [];
@@ -29,24 +33,34 @@ const Analytics = ({ gaId }: { gaId: string }) => {
     window.gtag("js", new Date());
     window.gtag("config", gaId);
 
-    let cancelled = false;
-    const load = () => {
-      if (cancelled) return;
+    let done = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const cleanup = () => {
+      INTERACTIONS.forEach((type) => window.removeEventListener(type, load));
+      window.removeEventListener("load", startFallback);
+      clearTimeout(timer);
+    };
+    function load() {
+      if (done) return;
+      done = true;
+      cleanup();
       const script = document.createElement("script");
       script.async = true;
       script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
       document.head.appendChild(script);
-    };
-    const schedule = () =>
-      "requestIdleCallback" in window
-        ? window.requestIdleCallback(load, { timeout: 4000 })
-        : setTimeout(load, 2000);
+    }
+    function startFallback() {
+      timer = setTimeout(load, FALLBACK_AFTER_LOAD_MS);
+    }
 
-    if (document.readyState === "complete") schedule();
-    else window.addEventListener("load", schedule, { once: true });
+    INTERACTIONS.forEach((type) =>
+      window.addEventListener(type, load, { once: true, passive: true })
+    );
+    if (document.readyState === "complete") startFallback();
+    else window.addEventListener("load", startFallback, { once: true });
     return () => {
-      cancelled = true;
-      window.removeEventListener("load", schedule);
+      done = true;
+      cleanup();
     };
   }, [gaId]);
 

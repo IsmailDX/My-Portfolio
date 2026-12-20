@@ -52,22 +52,34 @@ export function useLoadGate(
 }
 
 // Resolves once the page's web fonts are ready, so text doesn't swap fonts
-// right after the loader disappears.
-export function useFontsLoaded(onLoaded: () => void) {
+// right after the loader disappears. Pass `fontVariables` (the CSS variables
+// next/font sets on <html>, e.g. "--font-metropolis") to wait only for the
+// first screen's fonts; without them it waits for every font the page uses,
+// including ones far down the page.
+export function useFontsLoaded(onLoaded: () => void, fontVariables?: string[]) {
+  const variablesKey = fontVariables?.join("|");
   useEffect(() => {
     if (typeof document === "undefined" || !document.fonts) {
       onLoaded();
       return;
     }
     let cancelled = false;
-    document.fonts.ready.then(
-      () => !cancelled && onLoaded(),
-      () => !cancelled && onLoaded()
-    );
+    const done = () => !cancelled && onLoaded();
+    if (variablesKey === undefined) {
+      document.fonts.ready.then(done, done);
+    } else {
+      const style = getComputedStyle(document.documentElement);
+      const loads = variablesKey
+        .split("|")
+        .map((variable) => style.getPropertyValue(variable).trim())
+        .filter(Boolean)
+        .map((family) => document.fonts.load(`500 1em ${family}`));
+      Promise.allSettled(loads).then(done);
+    }
     return () => {
       cancelled = true;
     };
-  }, [onLoaded]);
+  }, [onLoaded, variablesKey]);
 }
 
 // Loads a CSS background image so the loader can wait for it. Uses the same

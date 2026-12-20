@@ -25,6 +25,12 @@ body {
 [data-defer-bg]:not([data-near]) .defer-bg {
     background-image: none !important;
 }
+/* Same for the Garamond web font (skills inventory, experience rail): until
+   the section is near, its text falls back to Georgia, so the browser
+   doesn't fetch the font while the first screen is still loading. */
+[data-defer-bg]:not([data-near]) {
+    --font-garamond: Georgia;
+}
 
 .arabic {
     font-family: var(--font-elmessiri), system-ui, sans-serif;

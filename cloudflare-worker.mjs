@@ -1,5 +1,6 @@
-// Cloudflare Worker entry: the OpenNext (Next.js) worker, plus an edge page
-// cache, canonical-host redirects and byte-range support for media files.
+// Cloudflare Worker entry: the OpenNext (Next.js) worker, plus edge caches
+// for pages and resized images, canonical-host redirects and byte-range
+// support for media files.
 //
 // Workers static assets answer a `Range` request with the whole file (200),
 // but Safari (macOS and iOS) only plays <video>/<audio> when the server
@@ -188,11 +189,87 @@ async function servePage(request, url, env, ctx) {
   });
 }
 
+// ── Edge image cache ────────────────────────────────────────────────────
+// /_next/image resizes and re-encodes the picture on every request (about
+// 150–300 ms on top of a plain file), and the CDN does not cache Worker
+// output. Each resized image is kept in this location's Cache API instead.
+// The optimizer picks AVIF or WebP from the Accept header, so the format the
+// browser accepts is part of the key. Sources under /_next/static are
+// content-hashed and safe to keep for a year; files in public/ can be
+// replaced under the same name, so their key includes the deployed version.
+const IMAGE_PATH = "/_next/image";
+const IMAGE_KEEP_SECONDS = 365 * 24 * 60 * 60;
+// Matches the one-day policy for public/ files in public/_headers.
+const PUBLIC_IMAGE_CACHE = "public, max-age=86400, stale-while-revalidate=604800";
+
+function acceptedImageFormat(request) {
+  const accept = request.headers.get("accept") || "";
+  if (accept.includes("image/avif")) return "avif";
+  if (accept.includes("image/webp")) return "webp";
+  return "original";
+}
+
+async function serveImage(request, url, env, ctx) {
+  const source = url.searchParams.get("url") || "";
+  const hashed = source.startsWith("/_next/static/");
+  const key = new URL(`${url.origin}${IMAGE_PATH}`);
+  key.searchParams.set("url", source);
+  key.searchParams.set("w", url.searchParams.get("w") || "");
+  key.searchParams.set("q", url.searchParams.get("q") || "");
+  key.searchParams.set("__f", acceptedImageFormat(request));
+  if (!hashed) key.searchParams.set("__v", env.CF_VERSION_METADATA?.id ?? "dev");
+  const cacheKey = new Request(key.toString());
+
+  const cached = await caches.default.match(cacheKey);
+  if (cached) {
+    const headers = new Headers(cached.headers);
+    const clientCacheControl = headers.get("x-client-cache-control");
+    if (clientCacheControl) headers.set("cache-control", clientCacheControl);
+    else headers.delete("cache-control");
+    headers.delete("x-client-cache-control");
+    headers.set("vary", "Accept");
+    headers.set("x-edge-cache", "HIT");
+    return new Response(cached.body, { status: 200, headers });
+  }
+
+  const response = await nextWorker.fetch(request, env, ctx);
+  const type = response.headers.get("content-type") || "";
+  if (response.status !== 200 || !type.startsWith("image/") || !response.body) {
+    return response;
+  }
+
+  const headers = new Headers(response.headers);
+  if (!hashed) headers.set("cache-control", PUBLIC_IMAGE_CACHE);
+  headers.set("vary", "Accept");
+  const stored = new Headers(headers);
+  stored.delete("vary");
+  stored.set("cache-control", `public, max-age=${IMAGE_KEEP_SECONDS}`);
+  // The browser keeps the client's cache-control; restore it on a hit.
+  stored.set("x-client-cache-control", headers.get("cache-control") || "");
+
+  const [forClient, forCache] = response.body.tee();
+  ctx.waitUntil(
+    caches.default
+      .put(cacheKey, new Response(forCache, { status: 200, headers: stored }))
+      .catch(() => {})
+  );
+  headers.set("x-edge-cache", "MISS");
+  return new Response(forClient, { status: 200, headers });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const redirect = canonicalRedirect(request, url);
     if (redirect) return redirect;
+
+    if (url.pathname === IMAGE_PATH && request.method === "GET") {
+      try {
+        return await serveImage(request, url, env, ctx);
+      } catch {
+        return nextWorker.fetch(request, env, ctx);
+      }
+    }
 
     if (isCacheablePageRequest(request, url)) {
       try {

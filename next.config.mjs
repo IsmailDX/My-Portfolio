@@ -12,6 +12,10 @@ const nextConfig = {
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],
+    // Next's defaults plus 1440 (common laptop widths otherwise jump to the
+    // 1920 file) and 320 (the ~290px experience figures otherwise get 384).
+    deviceSizes: [640, 750, 828, 1080, 1200, 1440, 1920, 2048, 3840],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 320, 384],
     remotePatterns: [
       {
         protocol: "https",

@@ -34,6 +34,11 @@ type Props = {
 
 const EMAIL_SCREEN_MS = 5000;
 
+// Fonts on the first screen (body text, the gold subtitle and buttons). The
+// skills section's Garamond is left out: it loads when that section is near.
+const FIRST_SCREEN_FONTS = ["--font-metropolis", "--font-mantinia"];
+const FIRST_SCREEN_FONTS_AR = [...FIRST_SCREEN_FONTS, "--font-elmessiri"];
+
 const AllSections = ({ data, language }: Props) => {
   const { colorMode, hydrated, setLanguage } = usePreferences();
 
@@ -48,8 +53,10 @@ const AllSections = ({ data, language }: Props) => {
   }, [language]);
 
   // The loading screen stays up until everything visible on the first screen
-  // has actually loaded: fonts, hero image + still frame + video, the title
+  // has actually loaded: its fonts, the hero image and still frame, the title
   // artwork and the intro background. Only assets that exist are waited for.
+  // The hero video is not: the still frame is its first frame and stays in
+  // place until the video is actually playing, so the swap is invisible.
   const required = useMemo(() => {
     const hero = data.media.find((item) => item.colorMode === colorMode);
     const titleArt = data.media.find((item) => item.language === language);
@@ -57,7 +64,6 @@ const AllSections = ({ data, language }: Props) => {
       loadKeys.fonts,
       hero && loadKeys.heroStill(colorMode),
       hero?.image && loadKeys.heroImage(colorMode),
-      hero?.video && loadKeys.heroVideo(colorMode),
       titleArt?.image && loadKeys.titleArt(language),
       colorMode === "dark" && loadKeys.background(colorMode),
     ].filter((key): key is string => Boolean(key));
@@ -67,7 +73,10 @@ const AllSections = ({ data, language }: Props) => {
   // isn't revealed on the strength of the (unused) dark assets.
   const { ready, markLoaded } = useLoadGate(required, { enabled: hydrated });
 
-  useFontsLoaded(useCallback(() => markLoaded(loadKeys.fonts), [markLoaded]));
+  useFontsLoaded(
+    useCallback(() => markLoaded(loadKeys.fonts), [markLoaded]),
+    language === "ar" ? FIRST_SCREEN_FONTS_AR : FIRST_SCREEN_FONTS
+  );
   usePreloadImage(
     colorMode === "dark" ? INTRO_BACKGROUND_DARK : undefined,
     useCallback(() => markLoaded(loadKeys.background("dark")), [markLoaded])

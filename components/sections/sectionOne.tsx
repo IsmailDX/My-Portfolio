@@ -78,10 +78,12 @@ const SectionOne = ({
           colorMode === "dark" ? " bg-parallax" : ""
         }`}
       >
+        {/* Slides in with a transform rather than a margin: same motion, but
+            it doesn't re-layout the page every frame (no layout shift). */}
         <AnimatedContainer
-          initialClassName="opacity-0 mx-36"
+          initialClassName="opacity-0 translate-x-36"
           transitionClassName="transition-all delay-[300ms] duration-[600ms]"
-          whileInViewClassName="opacity-100 mx-0"
+          whileInViewClassName="opacity-100 translate-x-0"
           className={`absolute w-full h-fit flex-shrink object-contain z-10 select-none ${
             language === "ar"
               ? "md:w-[450px] sm:w-[400px] sm:pl-0 w-[300px] px-[12%]"

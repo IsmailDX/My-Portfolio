@@ -1,4 +1,4 @@
-import { groq } from "next-sanity";
+import groq from "groq";
 
 // Image projection shared by every query: the CDN url, the blur placeholder
 // (LQIP) Sanity generates on upload, and the real size (prevents layout shift).
