@@ -22,6 +22,7 @@ const SectionSix = ({ language, colorMode, projects }: Props) => {
 
   return (
     <section
+      data-defer-bg
       className={`${
         colorMode === "dark" ? "bg-parallax2" : "bg-white"
       } w-full h-fit bg-cover bg-no-repeat md:bg-fixed bg-center flex justify-center overflow-hidden select-none`}

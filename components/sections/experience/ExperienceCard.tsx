@@ -74,7 +74,7 @@ const ExperienceCard = ({ experience, colorMode, body }: Props) => {
       {/* Card surface: inset top and bottom so the character stands taller. */}
       <div
         className={`absolute inset-x-0 inset-y-0 lg:inset-y-5 lg:start-[calc(var(--exp-h)*var(--card-start))] rounded-[30px] overflow-hidden ${
-          dark ? "bg-parallax3 bg-cover bg-center md:bg-fixed" : "bg-[#fafafa] border border-black/10 shadow-lg"
+          dark ? "defer-bg bg-parallax3 bg-cover bg-center md:bg-fixed" : "bg-[#fafafa] border border-black/10 shadow-lg"
         }`}
       />
 

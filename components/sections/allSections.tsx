@@ -12,6 +12,7 @@ import {
 import { playSound, sounds } from "@/lib/sound";
 import LoadingScreen from "@/components/shared/LoadingScreen";
 import SmoothScroll from "@/components/shared/SmoothScroll";
+import DeferredBackgrounds from "@/components/shared/DeferredBackgrounds";
 import Index from "./index";
 import SectionOne from "./sectionOne";
 import SectionTwo from "./sectionTwo";
@@ -85,7 +86,7 @@ const AllSections = ({ data, language }: Props) => {
   useEffect(() => () => clearTimeout(emailTimeout.current), []);
 
   const handleEmailSent = useCallback(() => {
-    playSound(sounds.emailSent, 0.2);
+    playSound(sounds.emailSent);
     setShowEmail(true);
     clearTimeout(emailTimeout.current);
     emailTimeout.current = setTimeout(
@@ -168,6 +169,7 @@ const AllSections = ({ data, language }: Props) => {
             settings={data.contact}
           />
         </main>
+        <DeferredBackgrounds />
       </div>
     </section>
   );

@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import ButtonHome from "./ButtonHome";
 import { usePreferences } from "@/lib/preferences";
 import { STORY_PATHS } from "@/lib/site";
@@ -25,6 +25,10 @@ function originOf(event: React.MouseEvent<HTMLElement>): Point {
 const AllButtons = ({ onToggleTheme, onThemeIntent }: Props) => {
   const { colorMode, language, toggleColorMode, toggleLanguage } =
     usePreferences();
+  // The hint on the theme button goes away once it has been tried (it comes
+  // back on the next visit).
+  const [triedTheme, setTriedTheme] = useState(false);
+  const isArabic = language === "ar";
 
   return (
     <nav
@@ -36,13 +40,26 @@ const AllButtons = ({ onToggleTheme, onThemeIntent }: Props) => {
       ) : (
         <ButtonHome title="ابدأ الرحلة" href={STORY_PATHS.ar} languageKey="ar" />
       )}
-      <ButtonHome
-        title={colorMode === "dark" ? "Light mode" : "Dark mode"}
-        onClick={(event) =>
-          onToggleTheme ? onToggleTheme(originOf(event)) : toggleColorMode()
-        }
-        onIntent={onThemeIntent}
-      />
+      <div className="relative w-full">
+        <ButtonHome
+          title={colorMode === "dark" ? "Light mode" : "Dark mode"}
+          onClick={(event) => {
+            setTriedTheme(true);
+            if (onToggleTheme) onToggleTheme(originOf(event));
+            else toggleColorMode();
+          }}
+          onIntent={onThemeIntent}
+        />
+        <span
+          aria-hidden="true"
+          className={`theme-hint ${isArabic ? "theme-hint-rtl arabic" : "font-garamond"} ${
+            triedTheme ? "theme-hint-gone" : ""
+          }`}
+        >
+          <span className="theme-hint-spark">✦</span>
+          {isArabic ? "اضغط لتأثير رائع" : "Click for a cool effect"}
+        </span>
+      </div>
       {language === "en" ? (
         <ButtonHome title="عربي" onClick={toggleLanguage} languageKey="ar" />
       ) : (

@@ -19,6 +19,13 @@ body {
     @apply text-[#222222];
 }
 
+/* Section backgrounds wait until the section nears the screen
+   (components/shared/DeferredBackgrounds.tsx sets data-near). */
+[data-defer-bg]:not([data-near]),
+[data-defer-bg]:not([data-near]) .defer-bg {
+    background-image: none !important;
+}
+
 .arabic {
     font-family: var(--font-elmessiri), system-ui, sans-serif;
 }
@@ -67,18 +74,19 @@ html {
     scrollbar-color: #7a6232 #0b0f14;
 }
 
-/* Gold arrow cursor on the site (not in the Studio at /admin). The hover
-   arrow glows on anything clickable; text fields keep the text cursor. */
+/* In-game style cursors on the site (not in the Studio at /admin): an olive
+   arrow with a parchment rim, and a pointing hand on anything clickable.
+   Text fields keep the text cursor. Drawn in public/cursors/*.svg. */
 .er-cursor {
     cursor: url("/cursors/arrow.png") 3 2, auto;
     cursor: -webkit-image-set(url("/cursors/arrow.png") 1x, url("/cursors/arrow-2x.png") 2x) 3 2, auto;
     cursor: image-set(url("/cursors/arrow.png") 1x, url("/cursors/arrow-2x.png") 2x) 3 2, auto;
 }
 
-.er-cursor :is(a, button, [role="button"], label, select, summary, .cursor-pointer, .swiper-button-next, .swiper-button-prev) {
-    cursor: url("/cursors/arrow-hover.png") 3 2, pointer;
-    cursor: -webkit-image-set(url("/cursors/arrow-hover.png") 1x, url("/cursors/arrow-hover-2x.png") 2x) 3 2, pointer;
-    cursor: image-set(url("/cursors/arrow-hover.png") 1x, url("/cursors/arrow-hover-2x.png") 2x) 3 2, pointer;
+.er-cursor :is(a, button, [role="button"], label, select, summary, .cursor-pointer, .swiper-button-next, .swiper-button-prev, .mySwiper4 .swiper-slide) {
+    cursor: url("/cursors/hand.png") 12 2, pointer;
+    cursor: -webkit-image-set(url("/cursors/hand.png") 1x, url("/cursors/hand-2x.png") 2x) 12 2, pointer;
+    cursor: image-set(url("/cursors/hand.png") 1x, url("/cursors/hand-2x.png") 2x) 12 2, pointer;
 }
 
 .er-cursor :is(input, textarea, [contenteditable="true"]) {
@@ -337,6 +345,64 @@ html {
         /* Fade the last line out so it reads as "more below". */
         -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.25rem), transparent);
         mask-image: linear-gradient(to bottom, #000 calc(100% - 2.25rem), transparent);
+    }
+
+    /* ── Home: hint tag on the theme button ──────────────────────────────
+       A small gilded tag pinned to the button's top corner, bobbing gently
+       with a twinkling star; it fades away once the switch is tried. */
+    .theme-hint {
+        position: absolute;
+        top: 0;
+        right: 0.6rem;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.12rem 0.55rem 0.15rem;
+        font-size: 0.8rem;
+        font-style: italic;
+        line-height: 1.2;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+        color: #f3dfa6;
+        background: linear-gradient(180deg, rgba(34, 28, 16, 0.96), rgba(12, 10, 7, 0.96));
+        border: 1px solid rgba(217, 182, 106, 0.75);
+        border-radius: 2px;
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), 0 0 14px rgba(226, 190, 110, 0.35);
+        pointer-events: none;
+        transform: translateY(-62%);
+        animation: theme-hint-bob 2.6s ease-in-out infinite;
+        transition: opacity 0.4s ease;
+    }
+    .theme-hint-rtl {
+        right: auto;
+        left: 0.6rem;
+        font-style: normal;
+        font-size: 0.78rem;
+    }
+    .theme-hint-gone {
+        opacity: 0;
+    }
+    .theme-hint-spark {
+        font-style: normal;
+        font-size: 0.7rem;
+        color: #ffe9a8;
+        text-shadow: 0 0 8px rgba(255, 220, 140, 0.9);
+        animation: theme-hint-twinkle 1.6s ease-in-out infinite;
+    }
+    @keyframes theme-hint-bob {
+        0%, 100% { transform: translateY(-62%); }
+        50% { transform: translateY(-78%); }
+    }
+    @keyframes theme-hint-twinkle {
+        0%, 100% { opacity: 0.55; transform: scale(0.85) rotate(0deg); }
+        50% { opacity: 1; transform: scale(1.15) rotate(45deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .theme-hint,
+        .theme-hint-spark {
+            animation: none;
+        }
     }
 
     /* ── Experience scroll rail ─────────────────────────────────────────

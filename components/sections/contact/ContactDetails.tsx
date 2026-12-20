@@ -2,7 +2,7 @@
 import React from "react";
 import { FaGithub, FaPhoneAlt, FaLinkedin, FaInstagram } from "react-icons/fa";
 import { AiOutlineMail } from "react-icons/ai";
-import { sendGAEvent } from "@next/third-parties/google";
+import { trackEvent } from "@/components/shared/Analytics";
 import type { ColorMode, Language } from "@/lib/preferences";
 import { CONTACT_EMAIL, SOCIAL_PROFILES } from "@/lib/site";
 
@@ -91,7 +91,10 @@ const ContactDetails = ({ colorMode, language }: Props) => {
         target="_blank"
         rel="noopener noreferrer"
         download="Ismail-Hussein-CV.pdf"
-        onClick={() => sendGAEvent({ event: "Download CV", value: "value" })}
+        // GA4's standard download event, so it shows in its reports.
+        onClick={() =>
+          trackEvent("file_download", { file_name: "Ismail-Hussein-CV.pdf", link_url: CV_PATH })
+        }
         className={`er-button w-full ${dark ? "" : "er-light"} ${isArabic ? "arabic" : ""}`}
       >
         {t.cv}

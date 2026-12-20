@@ -160,6 +160,7 @@ const SectionSeven = ({ language, colorMode, onEmailSent, settings }: Props) => 
 
   return (
     <section
+      data-defer-bg
       className="relative w-full h-fit bg-cover bg-no-repeat md:bg-right-bottom bg-center md:bg-fixed flex justify-center
       overflow-hidden select-none bg-[#fafafa]"
       style={{

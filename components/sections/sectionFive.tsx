@@ -37,6 +37,7 @@ const SectionFive = ({ language, colorMode, certificates }: Props) => {
 
   return (
     <section
+      data-defer-bg
       className={`${
         colorMode === "dark" ? "bg-parallax4" : "bg-[#fafafa]"
       } w-full h-fit bg-cover bg-no-repeat md:bg-fixed bg-center flex justify-center overflow-hidden select-none`}

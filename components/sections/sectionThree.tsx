@@ -31,10 +31,13 @@ const SectionThree = ({
   const backgroundUrl = sanityImageUrl(background?.image, { width: 1920 });
 
   return (
-    <section className="relative w-full overflow-hidden lg:min-h-[100svh] flex flex-col justify-center">
+    <section
+      data-defer-bg
+      className="relative w-full overflow-hidden lg:min-h-[100svh] flex flex-col justify-center"
+    >
       {backgroundUrl && (
         <div
-          className="absolute inset-0 bg-cover md:bg-fixed bg-center bg-no-repeat"
+          className="defer-bg absolute inset-0 bg-cover md:bg-fixed bg-center bg-no-repeat"
           style={{ backgroundImage: `url(${backgroundUrl})` }}
         />
       )}

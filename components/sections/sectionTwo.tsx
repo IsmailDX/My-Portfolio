@@ -19,11 +19,11 @@ const SectionTwo = ({ colorImages, language, colorMode, education }: Props) => {
   const backgroundUrl = sanityImageUrl(background?.image, { width: 1920 });
 
   return (
-    <section>
+    <section data-defer-bg>
       <div className="relative w-full h-full overflow-hidden flex justify-center">
         {backgroundUrl && (
           <div
-            className="absolute w-full h-full bg-cover md:bg-fixed bg-center bg-no-repeat bg-white z-10"
+            className="defer-bg absolute w-full h-full bg-cover md:bg-fixed bg-center bg-no-repeat bg-white z-10"
             style={{ backgroundImage: `url(${backgroundUrl})` }}
           />
         )}
@@ -69,7 +69,7 @@ const SectionTwo = ({ colorImages, language, colorMode, education }: Props) => {
                   >
                     {imageUrl && (
                       <div
-                        className="absolute inset-0 bg-cover bg-center bg-no-repeat -z-10 blur-[2px]"
+                        className="defer-bg absolute inset-0 bg-cover bg-center bg-no-repeat -z-10 blur-[2px]"
                         style={{ backgroundImage: `url(${imageUrl})` }}
                       />
                     )}

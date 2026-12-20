@@ -1,9 +1,10 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
-import { GoogleAnalytics } from "@next/third-parties/google";
 import { PreferencesProvider } from "@/lib/preferences";
 import { elMessiri, garamond, mantinia, metropolis } from "./fonts";
 import { OG_IMAGE, SITE_URL } from "@/lib/site";
+import Analytics from "@/components/shared/Analytics";
+import SoundSetup from "@/components/shared/SoundSetup";
 
 const title = "Ismail Hussein — Software Engineer Portfolio";
 const description =
@@ -67,8 +68,9 @@ export default function RootLayout({
     >
       <body className="bg-black">
         <PreferencesProvider>{children}</PreferencesProvider>
+        <SoundSetup />
+        {process.env.NODE_ENV === "production" && <Analytics gaId={GA_ID} />}
       </body>
-      {process.env.NODE_ENV === "production" && <GoogleAnalytics gaId={GA_ID} />}
     </html>
   );
 }

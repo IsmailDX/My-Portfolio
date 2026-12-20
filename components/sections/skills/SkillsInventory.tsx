@@ -164,7 +164,7 @@ const SkillsInventory = ({ skills, experience, projects, language }: Props) => {
     (id: string, withSound = true) => {
       if (id === selectedId) return;
       setSelectedId(id);
-      if (withSound) playSound(sounds.hover, 0.08);
+      if (withSound) playSound(sounds.hover, 0.06);
     },
     [selectedId]
   );
@@ -174,7 +174,7 @@ const SkillsInventory = ({ skills, experience, projects, language }: Props) => {
       setCategoryKey(key);
       const first = focusId ?? items.find((item) => item.category.key === key)?.skill._id;
       if (first) setSelectedId(first);
-      playSound(sounds.click, 0.12);
+      playSound(sounds.click, 0.1);
     },
     [items]
   );
