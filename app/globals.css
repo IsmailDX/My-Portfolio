@@ -1021,7 +1021,8 @@ html {
 }
 .er-intro-prompt:hover,
 .er-intro-prompt:focus-visible { color: #fff6dc; }
-.er-intro-glyph {
+/* PlayStation glyphs in button prompts (components/shared/PsGlyph.tsx). */
+.er-glyph {
     width: 1.35em;
     height: 1.35em;
     flex: none;
@@ -1033,8 +1034,8 @@ html {
     filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6));
     transition: stroke 0.2s, fill 0.2s;
 }
-.er-intro-glyph path { fill: none; }
-.er-intro-prompt:hover .er-intro-glyph { stroke: #fff2cc; fill: rgba(214, 189, 131, 0.28); }
+.er-glyph path { fill: none; }
+.er-intro-prompt:hover .er-glyph { stroke: #fff2cc; fill: rgba(214, 189, 131, 0.28); }
 
 /* Phones: a tighter title bar and text. */
 @media (max-width: 640px) {
@@ -1067,4 +1068,420 @@ html {
         transform: none;
         transition: none;
     }
+}
+
+/* ------------------------------------------------------------------ */
+/* Projects: item cards from the game's inventory                      */
+/* ------------------------------------------------------------------ */
+.prj-section {
+    --prj-panel: linear-gradient(180deg, rgba(24, 22, 18, 0.82), rgba(9, 9, 8, 0.86));
+    --prj-panel-solid: linear-gradient(180deg, #1a1814, #0b0b0a);
+    --prj-edge: rgba(200, 186, 146, 0.32);
+    --prj-edge-hi: rgba(240, 228, 192, 0.85);
+    --prj-ring: rgba(200, 186, 146, 0.12);
+    --prj-stud: #cbbd95;
+    --prj-title: #f1e8cd;
+    --prj-text: rgba(226, 218, 196, 0.82);
+    --prj-dim: #a8996f;
+    --prj-line: rgba(214, 196, 148, 0.45);
+    --prj-glow: rgba(255, 236, 190, 0.16);
+    --prj-chip: rgba(255, 248, 226, 0.05);
+    --prj-shade: rgba(0, 0, 0, 0.55);
+    --prj-focus: #f0d898;
+}
+/* Light mode: parchment cards in ink and burnished gold. */
+.prj-section.prj-light {
+    --prj-panel: linear-gradient(180deg, #faf5e8, #f1e7d0);
+    --prj-panel-solid: linear-gradient(180deg, #fbf6ea, #f0e5cc);
+    --prj-edge: rgba(122, 92, 40, 0.32);
+    --prj-edge-hi: rgba(138, 104, 44, 0.85);
+    --prj-ring: rgba(122, 92, 40, 0.12);
+    --prj-stud: #8a6a2c;
+    --prj-title: #2a2013;
+    --prj-text: #4a3f2c;
+    --prj-dim: #8a6a2c;
+    --prj-line: rgba(138, 104, 44, 0.45);
+    --prj-glow: rgba(196, 150, 60, 0.14);
+    --prj-chip: rgba(122, 92, 40, 0.06);
+    --prj-shade: rgba(60, 40, 10, 0.18);
+    --prj-focus: #8a6a2c;
+}
+
+.prj-lead {
+    max-width: 40rem;
+    margin-top: 1.1rem;
+    font-family: var(--font-garamond), Georgia, serif;
+    font-size: clamp(1rem, 0.96rem + 0.25vw, 1.2rem);
+    line-height: 1.6;
+    color: var(--prj-text);
+    text-shadow: 0 1px 6px var(--prj-shade);
+}
+.prj-section.arabic .prj-lead { align-self: flex-end; font-family: var(--font-elmessiri), system-ui, sans-serif; line-height: 1.85; }
+
+/* Two columns from phones up (one on the very narrowest), three on wide
+   screens. Cards in a row share a height; the stack sits at the foot. */
+.prj-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 0.85rem;
+    margin: clamp(1.5rem, 4vw, 2.75rem) 0 0;
+    padding: 0;
+    list-style: none;
+}
+@media (max-width: 339px) {
+    .prj-grid { grid-template-columns: 1fr; }
+}
+@media (min-width: 700px) {
+    .prj-grid { gap: 1.75rem; }
+}
+@media (min-width: 1200px) {
+    .prj-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+}
+
+/* Each card rises in as it scrolls into view (staggered along a row). */
+.prj-item {
+    display: flex;
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.7s ease-out, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.prj-item[data-revealed="true"] { opacity: 1; transform: none; }
+
+/* The card: a smoky panel with a double hairline frame and corner studs. */
+.prj-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 0.7rem;
+    background: var(--prj-panel);
+    border: 1px solid var(--prj-edge);
+    outline: 1px solid var(--prj-ring);
+    outline-offset: 4px;
+    box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.7);
+    color: var(--prj-text);
+    transition: border-color 0.25s, box-shadow 0.35s, transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.prj-light .prj-card { box-shadow: 0 16px 34px -20px rgba(80, 56, 16, 0.45); }
+.prj-card::before,
+.prj-card::after {
+    content: "";
+    position: absolute;
+    inset: -9px;
+    pointer-events: none;
+    background:
+        linear-gradient(var(--prj-stud), var(--prj-stud)) top left / 9px 1px no-repeat,
+        linear-gradient(var(--prj-stud), var(--prj-stud)) top left / 1px 9px no-repeat,
+        linear-gradient(var(--prj-stud), var(--prj-stud)) bottom right / 9px 1px no-repeat,
+        linear-gradient(var(--prj-stud), var(--prj-stud)) bottom right / 1px 9px no-repeat;
+    opacity: 0.7;
+    transition: opacity 0.25s, inset 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.prj-card::after { transform: scaleX(-1); }
+
+/* The screenshot, framed like the inspected item's portrait. */
+.prj-media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: 1px solid var(--prj-edge);
+    background: radial-gradient(circle, rgba(46, 43, 36, 0.85), rgba(9, 9, 8, 0.92));
+}
+.prj-shot {
+    object-fit: cover;
+    object-position: top center;
+    transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.4s;
+    filter: saturate(0.92) brightness(0.94);
+}
+/* Vignette, and a band of light that sweeps across when selected. */
+.prj-media::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.55);
+}
+.prj-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 244, 214, 0.22) 50%, transparent 65%);
+    transform: translateX(-120%);
+}
+
+.prj-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 1.05rem 0.55rem 0.35rem;
+    font-family: var(--font-garamond), Georgia, serif;
+}
+.prj-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: clamp(1.35rem, 1.2rem + 0.4vw, 1.6rem);
+    font-weight: 500;
+    line-height: 1.15;
+    color: var(--prj-title);
+}
+/* The title link covers the whole card, so the card opens the site. */
+.prj-link {
+    color: inherit;
+    text-decoration: none;
+    outline: none;
+}
+.prj-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+}
+/* The item-type line: where the project lives. */
+.prj-host {
+    margin-top: 0.3rem;
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    color: var(--prj-dim);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.prj-rule {
+    position: relative;
+    display: block;
+    height: 9px;
+    margin: 0.75rem 0 0.8rem;
+    background: linear-gradient(90deg, var(--prj-line), transparent 85%) left center / 100% 1px no-repeat;
+}
+.prj-rule::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 5px;
+    height: 5px;
+    background: var(--prj-stud);
+    transform: translateY(-50%) rotate(45deg);
+}
+[dir="rtl"] .prj-rule { background: linear-gradient(270deg, var(--prj-line), transparent 85%) right center / 100% 1px no-repeat; }
+[dir="rtl"] .prj-rule::before { left: auto; right: 0; }
+
+/* Three lines of lore on the card; the rest is behind "Read more". */
+.prj-lore {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    font-size: clamp(1rem, 0.97rem + 0.12vw, 1.08rem);
+    line-height: 1.55;
+    color: var(--prj-text);
+}
+.prj-lore p + p { margin-top: 0.6em; }
+
+/* Sits above the card's link, so it opens the panel instead of the site. */
+.prj-more {
+    position: relative;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    align-self: flex-start;
+    margin-top: 0.45rem;
+    padding: 0.2rem 0;
+    font: inherit;
+    font-size: 0.95rem;
+    letter-spacing: 0.03em;
+    color: var(--prj-dim);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+.prj-section.arabic .prj-more { font-family: var(--font-elmessiri), system-ui, sans-serif; }
+.prj-more-arrow {
+    width: 6px;
+    height: 6px;
+    border-top: 1.5px solid currentColor;
+    border-right: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform 0.2s;
+}
+[dir="rtl"] .prj-more-arrow { transform: rotate(-135deg); }
+.prj-more:hover,
+.prj-more:focus-visible { color: var(--prj-title); }
+.prj-more:hover .prj-more-arrow { transform: translateX(2px) rotate(45deg); }
+.prj-more:focus-visible { outline: 1px solid var(--prj-focus); outline-offset: 3px; }
+
+/* The stack as runes, pinned to the foot of the card. */
+.prj-foot {
+    margin-top: auto;
+    padding-top: 1.1rem;
+}
+.prj-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.prj-stack li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.12rem 0.55rem 0.16rem 0.45rem;
+    font-size: 0.86rem;
+    letter-spacing: 0.02em;
+    color: var(--prj-title);
+    background: var(--prj-chip);
+    border: 1px solid var(--prj-ring);
+}
+.prj-stack li::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    flex: none;
+    background: var(--tag, var(--prj-stud));
+    box-shadow: 0 0 6px var(--tag, transparent);
+    transform: rotate(45deg);
+}
+.prj-light .prj-stack li::before { box-shadow: 0 0 0 1px rgba(60, 40, 10, 0.25); }
+
+/* Selected: the frame brightens, the studs spread, the shot leans in and a
+   band of light passes over it, like the cursor landing on an item. Pointer
+   devices only; touch gets a brief pressed state instead. */
+@media (hover: hover) {
+    .prj-card:hover {
+        border-color: var(--prj-edge-hi);
+        box-shadow: 0 22px 46px -18px rgba(0, 0, 0, 0.75), inset 0 0 26px var(--prj-glow), 0 0 22px var(--prj-glow);
+        transform: translateY(-3px);
+    }
+    .prj-card:hover::before,
+    .prj-card:hover::after { opacity: 1; inset: -12px; }
+    .prj-card:hover .prj-shot { transform: scale(1.04); filter: none; }
+    .prj-card:hover .prj-media::after { transform: translateX(120%); transition: transform 1.1s ease-out; }
+}
+.prj-card:has(.prj-link:focus-visible) {
+    outline: 1px solid var(--prj-focus);
+    outline-offset: 5px;
+    border-color: var(--prj-edge-hi);
+}
+.prj-card:has(.prj-link:active) { transform: scale(0.99); }
+
+/* Phones: two compact columns. The domain line steps aside so the name,
+   lore and stack keep readable sizes. */
+@media (max-width: 699px) {
+    .prj-card { padding: 0.4rem; outline-offset: 2px; }
+    .prj-card::before, .prj-card::after { inset: -5px; background-size: 6px 1px, 1px 6px, 6px 1px, 1px 6px; }
+    .prj-media { aspect-ratio: 4 / 3; }
+    .prj-body { padding: 0.7rem 0.3rem 0.2rem; }
+    .prj-title { min-height: 2.4em; font-size: 1.02rem; line-height: 1.2; }
+    .prj-card .prj-host { display: none; }
+    .prj-rule { margin: 0.45rem 0 0.5rem; }
+    .prj-lore { font-size: 0.86rem; line-height: 1.45; }
+    .prj-more { margin-top: 0.3rem; padding-block: 0.35rem; font-size: 0.82rem; }
+    .prj-foot { padding-top: 0.7rem; }
+    .prj-card .prj-stack { gap: 0.25rem; }
+    .prj-card .prj-stack li { gap: 0.3rem; padding: 0.04rem 0.35rem 0.08rem 0.3rem; font-size: 0.7rem; }
+    .prj-card .prj-stack li::before { width: 5px; height: 5px; }
+}
+
+/* "Read more": the item inspected in a framed panel over a dimmed page. */
+html.prj-modal-open { overflow: hidden; }
+.prj-dialog {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: clamp(1rem, 4vw, 2.5rem) clamp(0.75rem, 4vw, 2.5rem);
+    border: 0;
+    background: transparent;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.prj-dialog[open] { display: grid; place-items: center; animation: prj-fade 0.25s ease-out; }
+.prj-dialog::backdrop {
+    background: rgba(5, 5, 4, 0.74);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+}
+.prj-dialog-panel {
+    position: relative;
+    width: min(100%, 760px);
+    padding: clamp(1rem, 3vw, 1.75rem);
+    background: var(--prj-panel-solid);
+    border: 1px solid var(--prj-edge-hi);
+    outline: 1px solid var(--prj-ring);
+    outline-offset: 5px;
+    box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.85), inset 0 0 40px var(--prj-glow);
+    font-family: var(--font-garamond), Georgia, serif;
+    color: var(--prj-text);
+    animation: prj-rise 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.prj-dialog-head {
+    margin: calc(-1 * clamp(1rem, 3vw, 1.75rem)) calc(-1 * clamp(1rem, 3vw, 1.75rem)) 1rem;
+    padding: 0.85rem clamp(1rem, 3vw, 1.75rem);
+    background: linear-gradient(90deg, rgba(160, 146, 108, 0.28), rgba(160, 146, 108, 0.08) 70%, transparent);
+    border-bottom: 1px solid var(--prj-line);
+}
+[dir="rtl"] .prj-dialog-head { background: linear-gradient(270deg, rgba(160, 146, 108, 0.28), rgba(160, 146, 108, 0.08) 70%, transparent); }
+.prj-dialog-title {
+    font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem);
+    font-weight: 500;
+    line-height: 1.15;
+    color: var(--prj-title);
+}
+.prj-dialog-media { aspect-ratio: 16 / 9; }
+.prj-dialog-lore {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+    margin: 1.1rem 0 1.2rem;
+    font-size: clamp(1rem, 0.97rem + 0.2vw, 1.12rem);
+    line-height: 1.62;
+}
+.prj-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.6rem 1.5rem;
+    margin-top: 1.4rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--prj-ring);
+}
+.prj-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.3rem 0.1rem;
+    font: inherit;
+    font-size: 1.05rem;
+    color: var(--prj-title);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    opacity: 0.85;
+    transition: opacity 0.2s;
+}
+.prj-section.arabic .prj-action { font-family: var(--font-elmessiri), system-ui, sans-serif; }
+.prj-action:hover { opacity: 1; }
+.prj-action:focus-visible { outline: 1px solid var(--prj-focus); outline-offset: 3px; opacity: 1; }
+.prj-action .er-glyph { stroke: var(--prj-title); }
+.prj-light .prj-action .er-glyph { fill: rgba(122, 92, 40, 0.08); filter: none; }
+@keyframes prj-fade { from { opacity: 0; } }
+@keyframes prj-rise { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .prj-item { opacity: 1; transform: none; transition: none; }
+    .prj-card, .prj-shot, .prj-media::after { transition: none; }
+    .prj-card:hover, .prj-card:hover .prj-shot { transform: none; }
+    .prj-dialog[open], .prj-dialog-panel { animation: none; }
 }

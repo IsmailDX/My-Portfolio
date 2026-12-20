@@ -8,6 +8,7 @@ import { sanityLoader } from "@/lib/sanityImage";
 import { useInView } from "@/lib/useInView";
 import { trackEvent } from "@/components/shared/Analytics";
 import BackgroundVideo from "../contact/BackgroundVideo";
+import PsGlyph from "@/components/shared/PsGlyph";
 
 type Props = {
   body?: Content;
@@ -47,19 +48,6 @@ const GraceIcon = () => (
     <path d="M16 2.5 17.4 16 16 24.5 14.6 16Z" />
     <path d="M8.5 16.6 15 16 23.5 16.6 15 17.2Z" opacity="0.55" />
     <path d="M7 28.5c2.4-2 5.6-3 9-3s6.6 1 9 3" fill="none" strokeWidth="1.4" />
-  </svg>
-);
-
-// PlayStation button glyphs, drawn as the game shows them in its prompts:
-// an outlined ring with the shape inside.
-const PsGlyph = ({ shape }: { shape: "cross" | "triangle" }) => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" className="er-intro-glyph">
-    <circle cx="12" cy="12" r="10.6" />
-    {shape === "cross" ? (
-      <path d="M8.2 8.2 15.8 15.8M15.8 8.2 8.2 15.8" />
-    ) : (
-      <path d="M12 7.3 16.6 15.4H7.4Z" />
-    )}
   </svg>
 );
 
