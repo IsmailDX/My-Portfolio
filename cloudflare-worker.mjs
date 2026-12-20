@@ -10,6 +10,23 @@
 import nextWorker from "./.open-next/worker.js";
 
 const MEDIA_PATH = /^\/(videos|audio)\//;
+
+// One public address, so search engines don't index the site twice: the
+// www name and the old workers.dev address send pages to ismaildx.com.
+// /api stays reachable on them, so webhooks and form posts aimed at the old
+// address keep working. Version preview URLs are left alone.
+const CANONICAL_ORIGIN = "https://ismaildx.com";
+const REDIRECT_HOSTS = new Set([
+  "www.ismaildx.com",
+  "ismail-portfolio.prop-exit.workers.dev",
+]);
+
+function canonicalRedirect(request, url) {
+  if (!REDIRECT_HOSTS.has(url.hostname)) return null;
+  if (url.pathname.startsWith("/api/")) return null;
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  return Response.redirect(`${CANONICAL_ORIGIN}${url.pathname}${url.search}`, 301);
+}
 const MEDIA_CACHE = "public, max-age=86400, stale-while-revalidate=604800";
 
 function parseRange(header, size) {
@@ -68,7 +85,11 @@ async function serveMedia(request, env) {
 
 export default {
   async fetch(request, env, ctx) {
-    const { pathname } = new URL(request.url);
+    const url = new URL(request.url);
+    const redirect = canonicalRedirect(request, url);
+    if (redirect) return redirect;
+
+    const { pathname } = url;
     if (
       MEDIA_PATH.test(pathname) &&
       (request.method === "GET" || request.method === "HEAD")

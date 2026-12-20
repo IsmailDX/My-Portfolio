@@ -8,6 +8,12 @@
   "main": "cloudflare-worker.mjs",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // ismaildx.com is the public address; www and workers.dev redirect to it
+  // (cloudflare-worker.mjs). workers.dev stays on for /api and previews.
+  "routes": [
+    { "pattern": "ismaildx.com", "custom_domain": true },
+    { "pattern": "www.ismaildx.com", "custom_domain": true }
+  ],
   "workers_dev": true,
   "preview_urls": true,
   "assets": {

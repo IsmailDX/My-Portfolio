@@ -1,7 +1,7 @@
 import type { Language } from "@/lib/preferences";
 
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://ismail-portfolio.prop-exit.workers.dev";
+  process.env.NEXT_PUBLIC_SITE_URL || "https://ismaildx.com";
 
 export const LANGUAGES = ["en", "ar"] as const;
 

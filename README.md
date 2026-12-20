@@ -2,7 +2,8 @@
 
 Bilingual (English / Arabic) portfolio built with **Next.js 14 (App Router)**, **Tailwind CSS** and **Sanity** as the CMS. The Sanity Studio is embedded at [`/admin`](http://localhost:3000/admin). For it to work on a new domain, add that domain under sanity.io/manage → API → CORS origins with **Allow credentials** on.
 
-Live: https://ismail-portfolio.prop-exit.workers.dev (Cloudflare Workers)
+Live: https://ismaildx.com (Cloudflare Workers; `www.ismaildx.com` and the old
+`ismail-portfolio.prop-exit.workers.dev` address redirect there)
 
 ## Getting started
 
@@ -75,7 +76,7 @@ The site runs on Cloudflare Workers through the [OpenNext adapter](https://openn
 
 1. Generate a secret, e.g. `openssl rand -hex 32`, and store it on the Worker with `npx wrangler secret put SANITY_REVALIDATE_SECRET` (the current one is in `.dev.vars`).
 2. In [sanity.io/manage](https://www.sanity.io/manage) → project → API → Webhooks → **Create webhook**:
-   - URL: `https://ismail-portfolio.prop-exit.workers.dev/api/revalidate`
+   - URL: `https://ismaildx.com/api/revalidate`
    - Dataset: `production`, Trigger on: Create, Update, Delete
    - Filter: `_type in ["myStoryPage", "education", "experience", "projects", "siteSettings"]`
    - Projection: `{_type}`
