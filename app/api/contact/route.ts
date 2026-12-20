@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { CONTACT_EMAIL, PERSON } from "@/lib/site";
+import { renderContactEmail } from "@/lib/contactEmail";
 
 // The contact form posts here; the message is emailed with Resend
 // (https://resend.com). The API key stays on the server, so nothing that can
@@ -31,15 +32,6 @@ function fail(error: string, status: number) {
   return NextResponse.json({ error }, { status });
 }
 
-function escapeHtml(value: string) {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
 /** Per-visitor limit from the Worker's rate-limit binding. Skipped where the
  * binding doesn't exist (next dev). */
 async function isRateLimited(req: NextRequest) {
@@ -61,7 +53,7 @@ export async function POST(req: NextRequest) {
   const name = String(body.name ?? "").trim();
   const email = String(body.email ?? "").trim();
   const message = String(body.message ?? "").trim();
-  const language = body.language === "ar" ? "Arabic" : "English";
+  const language = body.language === "ar" ? "ar" : "en";
 
   // Honeypot: a field real visitors never see. Bots that fill it get a fake
   // success, so they have no reason to retry.
@@ -90,14 +82,7 @@ export async function POST(req: NextRequest) {
     return fail("not_configured", 503);
   }
 
-  const html = `
-    <div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a">
-      <p style="margin:0 0 4px"><strong>${escapeHtml(name)}</strong> &lt;${escapeHtml(email)}&gt;</p>
-      <p style="margin:0 0 16px;color:#666;font-size:13px">Sent from the ${language} contact form</p>
-      <div style="white-space:pre-wrap;border-left:3px solid #c9a227;padding-left:12px">${escapeHtml(message)}</div>
-      <p style="margin:16px 0 0;color:#666;font-size:13px">Reply to this email to answer ${escapeHtml(name)} directly.</p>
-    </div>`;
-  const text = `${name} <${email}>\nSent from the ${language} contact form\n\n${message}\n\nReply to this email to answer ${name} directly.`;
+  const { subject, html, text } = renderContactEmail({ name, email, message, language });
 
   try {
     const response = await fetch("https://api.resend.com/emails", {
@@ -110,7 +95,7 @@ export async function POST(req: NextRequest) {
         from: FROM,
         to: [TO],
         reply_to: email,
-        subject: `New message from ${name.replace(/[\r\n]+/g, " ")}`,
+        subject,
         html,
         text,
       }),
