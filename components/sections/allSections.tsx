@@ -11,6 +11,7 @@ import {
 } from "@/lib/useLoadGate";
 import { playSound, sounds } from "@/lib/sound";
 import LoadingScreen from "@/components/shared/LoadingScreen";
+import SmoothScroll from "@/components/shared/SmoothScroll";
 import Index from "./index";
 import SectionOne from "./sectionOne";
 import SectionTwo from "./sectionTwo";
@@ -20,7 +21,6 @@ import SectionFive from "./sectionFive";
 import SectionSix from "./sectionSix";
 import SectionSeven from "./sectionSeven";
 import EmailScreen from "./emailScreen";
-import Footer from "./footer";
 import { loadKeys } from "./loadKeys";
 
 // Dark-mode background behind the intro (tailwind `bg-parallax`).
@@ -76,6 +76,7 @@ const AllSections = ({ data, language }: Props) => {
     [markLoaded, language]
   );
   const [showEmail, setShowEmail] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
   const emailTimeout = useRef<ReturnType<typeof setTimeout>>();
 
   // The URL decides the language; remember it for the home page buttons.
@@ -117,10 +118,11 @@ const AllSections = ({ data, language }: Props) => {
         </Link>
 
         <LoadingScreen done={ready} />
+        <SmoothScroll enabled={ready} watch={mainRef} />
 
         <Index items={data.media} colorMode={colorMode} onAssetLoad={markLoaded} />
 
-        <main className="w-full h-fit absolute top-[75%] left-0 bg-[#0c141c]">
+        <main ref={mainRef} className="w-full h-fit absolute top-[75%] left-0 bg-[#0c141c]">
           <SectionOne
             items={data.media}
             content={data.content}
@@ -141,6 +143,8 @@ const AllSections = ({ data, language }: Props) => {
             language={language}
             colorMode={colorMode}
             content={data.content}
+            experience={data.experience}
+            projects={data.projects}
           />
           <SectionFour
             language={language}
@@ -161,8 +165,8 @@ const AllSections = ({ data, language }: Props) => {
             language={language}
             colorMode={colorMode}
             onEmailSent={handleEmailSent}
+            settings={data.contact}
           />
-          <Footer colorMode={colorMode} language={language} />
         </main>
       </div>
     </section>

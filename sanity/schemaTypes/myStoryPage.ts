@@ -73,6 +73,32 @@ export const myStoryPage = defineType({
         }),
     }),
     defineField({
+      name: "description",
+      title: "Description (English)",
+      type: "text",
+      rows: 3,
+      description:
+        "Shown when a visitor hovers this skill in the inventory. Leave empty to use the site's built-in description (common skills have one).",
+      hidden: ({ document }) => !isSkillCard(doc(document)),
+      validation: (rule) => rule.max(280),
+    }),
+    defineField({
+      name: "descriptionAr",
+      title: "Description (Arabic)",
+      type: "text",
+      rows: 3,
+      description: "The same, for the Arabic version. Empty uses the built-in one.",
+      hidden: ({ document }) => !isSkillCard(doc(document)),
+      validation: (rule) => rule.max(280),
+    }),
+    defineField({
+      name: "order",
+      title: "Display order",
+      type: "number",
+      description: "Position in its category (0 = first). Empty goes last, alphabetically.",
+      hidden: ({ document }) => !isSkillCard(doc(document)),
+    }),
+    defineField({
       name: "content",
       title: "Text",
       type: "array",

@@ -2,7 +2,7 @@ import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { PreferencesProvider } from "@/lib/preferences";
-import { elMessiri, mantinia, metropolis } from "./fonts";
+import { elMessiri, garamond, mantinia, metropolis } from "./fonts";
 import { OG_IMAGE, SITE_URL } from "@/lib/site";
 
 const title = "Ismail Hussein — Software Engineer Portfolio";
@@ -63,7 +63,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${metropolis.variable} ${mantinia.variable} ${elMessiri.variable}`}
+      className={`${metropolis.variable} ${mantinia.variable} ${elMessiri.variable} ${garamond.variable}`}
     >
       <body className="bg-black">
         <PreferencesProvider>{children}</PreferencesProvider>

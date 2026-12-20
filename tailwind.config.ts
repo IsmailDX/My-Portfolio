@@ -16,6 +16,7 @@ const config: Config = {
       },
       fontFamily: {
         mantinia: ["var(--font-mantinia)", "serif"],
+        garamond: ["var(--font-garamond)", "Georgia", "serif"],
       },
       backgroundImage: {
         parallax: "url('/images/darkBack.webp')",
@@ -24,8 +25,6 @@ const config: Config = {
         parallax4: "url('/images/section5.webp')",
         parallax5: "url('/images/formback.webp')",
         parallax6: "url('/images/cloud.webp')",
-        card: "url('/images/card.png')",
-        "card-small": "url('/images/cardsmall.png')",
       },
     },
   },

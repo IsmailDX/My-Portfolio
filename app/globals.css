@@ -328,6 +328,350 @@ html {
             opacity: 0;
         }
     }
+
+    /* Experience: thin scrollbar for long responsibility lists. */
+    .exp-duties {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.3) rgba(255, 255, 255, 0.08);
+        padding-bottom: 1.25rem;
+        /* Fade the last line out so it reads as "more below". */
+        -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.25rem), transparent);
+        mask-image: linear-gradient(to bottom, #000 calc(100% - 2.25rem), transparent);
+    }
+
+    /* ── Experience scroll rail ─────────────────────────────────────────
+       A hairline gold track with diamond ends; the bright segment is
+       Swiper's scrollbar thumb. Diamond arrow buttons either side. */
+    .exp-rail {
+        --rail: rgba(217, 182, 106, 0.32);
+        --rail-strong: #e8c77a;
+        --rail-glow: rgba(240, 200, 110, 0.55);
+        --rail-btn-bg: radial-gradient(circle at 50% 35%, rgba(46, 36, 20, 0.95), rgba(10, 8, 6, 0.95));
+        --rail-hint: rgba(232, 214, 170, 0.75);
+    }
+    .exp-rail-light {
+        --rail: rgba(122, 90, 28, 0.3);
+        --rail-strong: #8a6420;
+        --rail-glow: rgba(160, 118, 40, 0.35);
+        --rail-btn-bg: radial-gradient(circle at 50% 35%, #fffaf0, #f1e6cf);
+        --rail-hint: rgba(90, 66, 22, 0.8);
+    }
+    /* Two classes, so Swiper's own scrollbar rules (loaded later) don't win. */
+    .exp-rail .exp-rail-track {
+        position: relative;
+        left: auto;
+        right: auto;
+        bottom: auto;
+        top: auto;
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 0;
+        height: 9px;
+        margin: 0;
+        border-radius: 0;
+        background: none;
+        cursor: grab;
+        touch-action: none;
+    }
+    /* The hairline, fading towards both ends, with a small diamond at each. */
+    .exp-rail .exp-rail-track::before {
+        content: "";
+        position: absolute;
+        inset: 4px 6px auto;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--rail) 8%, var(--rail) 92%, transparent);
+    }
+    .exp-rail .exp-rail-track::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+            linear-gradient(45deg, transparent 42%, var(--rail) 42% 58%, transparent 58%) left 0 top 2px / 5px 5px no-repeat,
+            linear-gradient(45deg, transparent 42%, var(--rail) 42% 58%, transparent 58%) right 0 top 2px / 5px 5px no-repeat;
+    }
+    .exp-rail .exp-rail-track .swiper-scrollbar-drag {
+        top: 3px;
+        height: 3px;
+        border-radius: 3px;
+        background: linear-gradient(90deg, transparent, var(--rail-strong) 18%, #fff3cf 50%, var(--rail-strong) 82%, transparent);
+        box-shadow: 0 0 10px var(--rail-glow);
+    }
+    /* A diamond riding in the middle of the thumb. */
+    .exp-rail-track .swiper-scrollbar-drag::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 9px;
+        height: 9px;
+        transform: translate(-50%, -50%) rotate(45deg);
+        background: #fff3cf;
+        border: 1px solid var(--rail-strong);
+        box-shadow: 0 0 10px var(--rail-glow);
+    }
+    .exp-rail-btn {
+        position: relative;
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 2.6rem;
+        height: 2.6rem;
+        color: var(--rail-strong);
+        font-size: 1.15rem;
+        transition: color 0.2s, opacity 0.2s, transform 0.2s;
+    }
+    /* The button's face is a diamond (a rotated square) behind the chevron. */
+    .exp-rail-btn::before {
+        content: "";
+        position: absolute;
+        inset: 0.45rem;
+        transform: rotate(45deg);
+        background: var(--rail-btn-bg);
+        border: 1px solid var(--rail-strong);
+        outline: 1px solid var(--rail);
+        outline-offset: 3px;
+        transition: box-shadow 0.2s, border-color 0.2s;
+    }
+    .exp-rail-btn > svg {
+        position: relative;
+    }
+    .exp-rail-btn:hover:not(.swiper-button-disabled) {
+        color: #fff3cf;
+        transform: scale(1.06);
+    }
+    .exp-rail-light .exp-rail-btn:hover:not(.swiper-button-disabled) {
+        color: #4d3608;
+    }
+    .exp-rail-btn:hover:not(.swiper-button-disabled)::before {
+        box-shadow: 0 0 14px var(--rail-glow);
+    }
+    .exp-rail-btn:focus-visible {
+        outline: none;
+    }
+    .exp-rail-btn:focus-visible::before {
+        box-shadow: 0 0 0 2px var(--rail-strong), 0 0 14px var(--rail-glow);
+    }
+    .exp-rail-btn.swiper-button-disabled {
+        opacity: 0.3;
+        cursor: default;
+    }
+    .exp-rail-hint {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 0.95rem;
+        letter-spacing: 0.06em;
+        color: var(--rail-hint);
+        transition: opacity 0.8s ease;
+        pointer-events: none;
+    }
+    .exp-rail-chevron {
+        display: inline-block;
+        font-size: 1.15rem;
+        line-height: 1;
+        color: var(--rail-strong);
+        animation: exp-nudge-left 1.8s ease-in-out infinite;
+    }
+    .exp-rail-chevron:last-child {
+        animation-name: exp-nudge-right;
+    }
+    @keyframes exp-nudge-left {
+        0%, 100% { transform: translateX(0); opacity: 0.5; }
+        50% { transform: translateX(-4px); opacity: 1; }
+    }
+    @keyframes exp-nudge-right {
+        0%, 100% { transform: translateX(0); opacity: 0.5; }
+        50% { transform: translateX(4px); opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .exp-rail-chevron {
+            animation: none;
+        }
+    }
+
+    /* ── Skills inventory (components/sections/skills) ─────────────────
+       Muted parchment whites on smoky black, hairline rules that fade out
+       at the ends, and a soft light on the selected slot, after the
+       in-game inventory screen. */
+    .inv {
+        --inv-line: rgba(205, 192, 155, 0.34);
+        --inv-glow: rgba(255, 246, 220, 0.5);
+    }
+    .inv-titlebar {
+        background: linear-gradient(90deg, rgba(6, 6, 5, 0.78), rgba(6, 6, 5, 0.45) 45%, transparent);
+        border-top: 1px solid rgba(205, 192, 155, 0.12);
+        border-bottom: 1px solid rgba(205, 192, 155, 0.12);
+    }
+    [dir="rtl"] .inv-titlebar {
+        background: linear-gradient(270deg, rgba(6, 6, 5, 0.78), rgba(6, 6, 5, 0.45) 45%, transparent);
+    }
+    /* Smoky panel whose edges feather into the background. */
+    .inv-panel {
+        background: rgba(7, 7, 6, 0.6);
+        box-shadow: 0 0 36px 22px rgba(7, 7, 6, 0.6);
+    }
+    .inv-rule {
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--inv-line) 10%, var(--inv-line) 90%, transparent);
+    }
+    .inv-sideline {
+        border-inline-start: 1px solid var(--inv-line);
+    }
+    /* Category tabs and the shoulder-button style switches. */
+    .inv-tab {
+        position: relative;
+        padding: 0.4rem 0.6rem 0.7rem;
+        color: rgba(200, 190, 160, 0.5);
+        transition: color 0.2s, filter 0.2s;
+    }
+    .inv-tab:hover {
+        color: rgba(230, 222, 198, 0.8);
+    }
+    .inv-tab[aria-pressed="true"] {
+        color: #efe7cf;
+        filter: drop-shadow(0 0 8px rgba(255, 240, 205, 0.45));
+    }
+    .inv-tab[aria-pressed="true"]::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: 0.05rem;
+        width: 9px;
+        height: 9px;
+        border-right: 1.5px solid #d9cfb2;
+        border-bottom: 1.5px solid #d9cfb2;
+        transform: translateX(-50%) rotate(45deg);
+    }
+    .inv-bumper {
+        min-width: 2.4rem;
+        padding: 0.05rem 0.55rem;
+        border: 1.5px solid rgba(230, 222, 200, 0.6);
+        border-radius: 0.55rem;
+        font: 600 0.8rem/1.3 var(--font-garamond), Georgia, serif;
+        color: #e9e2cd;
+        transition: background 0.2s, border-color 0.2s;
+    }
+    .inv-bumper:hover {
+        background: rgba(255, 245, 220, 0.1);
+        border-color: rgba(240, 232, 210, 0.9);
+    }
+
+    /* Item slots. */
+    .inv-tile {
+        position: relative;
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at 50% 45%, rgba(62, 58, 47, 0.5), rgba(14, 13, 11, 0.7) 78%);
+        border: 1px solid rgba(160, 148, 115, 0.15);
+        transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    button.inv-tile:hover {
+        border-color: rgba(232, 222, 192, 0.45);
+    }
+    .inv-tile[data-selected="true"] {
+        background: radial-gradient(circle at 50% 50%, rgba(240, 232, 205, 0.42), rgba(130, 122, 98, 0.38) 72%);
+        border-color: rgba(246, 238, 214, 0.9);
+        box-shadow: inset 0 0 16px var(--inv-glow), 0 0 14px rgba(255, 240, 200, 0.28);
+        animation: inv-breathe 2.6s ease-in-out infinite;
+    }
+    .inv-tile:focus-visible,
+    .inv-slot:focus-visible,
+    .inv-tab:focus-visible,
+    .inv-bumper:focus-visible {
+        outline: 1px solid #f0d898;
+        outline-offset: 2px;
+    }
+    .inv-tile-empty {
+        opacity: 0.55;
+    }
+    .inv-icon {
+        width: 64%;
+        height: 64%;
+        object-fit: contain;
+        filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
+        transition: transform 0.2s;
+    }
+    .inv-tile[data-selected="true"] .inv-icon {
+        transform: scale(1.06);
+    }
+    .inv-count {
+        position: absolute;
+        inset-inline-end: 0.4rem;
+        bottom: 0.15rem;
+        font-size: 1rem;
+        font-weight: 500;
+        color: #eee9da;
+        text-shadow: 0 1px 2px #000, 0 0 6px #000;
+    }
+
+    /* Framed squares: the big item portrait and the status slots. */
+    .inv-frame {
+        position: relative;
+        border: 1px solid rgba(200, 188, 150, 0.55);
+        outline: 1px solid rgba(200, 188, 150, 0.2);
+        outline-offset: 3px;
+        background: radial-gradient(circle, rgba(46, 43, 36, 0.85), rgba(9, 9, 8, 0.92));
+        box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.85);
+    }
+    .inv-frame-lg {
+        outline-offset: 6px;
+    }
+    /* Small studs on the corners of the big frame. */
+    .inv-frame-lg::before,
+    .inv-frame-lg::after {
+        content: "";
+        position: absolute;
+        inset: -9px;
+        background:
+            linear-gradient(#cbbd95, #cbbd95) top left / 7px 1px no-repeat,
+            linear-gradient(#cbbd95, #cbbd95) top left / 1px 7px no-repeat,
+            linear-gradient(#cbbd95, #cbbd95) bottom right / 7px 1px no-repeat,
+            linear-gradient(#cbbd95, #cbbd95) bottom right / 1px 7px no-repeat;
+        pointer-events: none;
+    }
+    .inv-frame-lg::after {
+        transform: scaleX(-1);
+    }
+    .inv-slot {
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(200, 188, 150, 0.4);
+        background: radial-gradient(circle, rgba(60, 56, 46, 0.7), rgba(12, 12, 10, 0.9));
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .inv-slot:hover,
+    .inv-slot[data-selected="true"] {
+        border-color: rgba(246, 238, 214, 0.9);
+        box-shadow: 0 0 10px rgba(255, 240, 200, 0.3);
+    }
+
+    .inv-fade {
+        animation: inv-fade 0.22s ease-out;
+    }
+    @keyframes inv-fade {
+        from {
+            opacity: 0;
+            transform: translateY(4px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+    @keyframes inv-breathe {
+        0%, 100% {
+            box-shadow: inset 0 0 16px var(--inv-glow), 0 0 14px rgba(255, 240, 200, 0.22);
+        }
+        50% {
+            box-shadow: inset 0 0 22px rgba(255, 248, 228, 0.62), 0 0 18px rgba(255, 240, 200, 0.36);
+        }
+    }
 }
 
 /* Respect users who ask the OS for less motion. */

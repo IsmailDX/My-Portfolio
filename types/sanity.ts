@@ -21,6 +21,10 @@ export type Content = SanityImage & {
   language?: string;
   header?: string;
   content?: PortableTextBlock[];
+  /** Skill cards: hover text in the inventory (falls back to lib/skillLore). */
+  description?: string;
+  descriptionAr?: string;
+  order?: number;
 };
 
 export type ColorImage = SanityImage & {
@@ -63,6 +67,12 @@ export type Project = SanityImage & {
   language?: string;
 };
 
+/** Contact section backgrounds from Site settings (null if never saved). */
+export type ContactSettings = {
+  videoDark?: string | null;
+  videoLight?: string | null;
+} | null;
+
 export type StoryPageData = {
   media: Media[];
   content: Content[];
@@ -71,4 +81,5 @@ export type StoryPageData = {
   certificates: Certificate[];
   experience: Experience[];
   projects: Project[];
+  contact?: ContactSettings;
 };

@@ -23,3 +23,13 @@ export const elMessiri = localFont({
   display: "swap",
   preload: false,
 });
+
+// Garamond for the skills inventory (close to the in-game menu serif). Only
+// that section uses it, so the browser fetches it when the section renders.
+export const garamond = localFont({
+  src: "./fonts/EBGaramond-Variable.woff2",
+  variable: "--font-garamond",
+  weight: "400 600",
+  display: "swap",
+  preload: false,
+});

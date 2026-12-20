@@ -15,8 +15,9 @@ export const storyPageQuery = groq`{
     _id, name, colorMode, language, ${image},
     "video": video.asset->url
   },
-  "content": *[_type == "myStoryPage" && type == "content"]{
-    _id, name, language, header, content, ${image}
+  "content": *[_type == "myStoryPage" && type == "content"]
+    | order(coalesce(order, 999) asc, lower(name) asc){
+    _id, name, language, header, content, description, descriptionAr, order, ${image}
   },
   "colorImages": *[_type == "myStoryPage" && type == "ColorImage"]{
     _id, name, colorMode, ${image}
@@ -42,5 +43,9 @@ export const storyPageQuery = groq`{
     *[_type == "projects" && (language == "en" || !defined(language))]
   ) | order(coalesce(order, 999) asc, _id asc){
     _id, projectTitle, ${image}, description, technologies, webLink, language
+  },
+  "contact": *[_id == "siteSettings"][0]{
+    "videoDark": contactVideoDark.asset->url,
+    "videoLight": contactVideoLight.asset->url
   }
 }`;
