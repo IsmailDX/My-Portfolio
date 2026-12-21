@@ -46,8 +46,9 @@ const Stack = ({ tags }: { tags: ProjectTag[] }) =>
 const track = (project: Project) =>
   trackEvent("project_click", { project: project.projectTitle?.trim(), link_url: project.webLink });
 
-// A project as an item from the game's inventory: the screenshot in a framed
-// slot, the name, three lines of lore and the tech stack as runes. The whole
+// A project as an item from the game's inventory, laid out as a row: the
+// screenshot in a framed slot beside its name and three lines of lore, and
+// the tech stack as runes on a strip beneath. The whole
 // card opens the site; "Read more" inspects the item in a panel with the
 // full description.
 const ProjectCard = ({ project, index, language }: Props) => {
@@ -90,7 +91,7 @@ const ProjectCard = ({ project, index, language }: Props) => {
               src={project.image}
               alt=""
               fill
-              sizes="(max-width: 1199px) 50vw, 33vw"
+              sizes="(max-width: 699px) 45vw, (max-width: 1199px) 50vw, 33vw"
               className="prj-shot"
               placeholder={project.lqip ? "blur" : "empty"}
               blurDataURL={project.lqip}
@@ -129,6 +130,7 @@ const ProjectCard = ({ project, index, language }: Props) => {
             <button
               type="button"
               className="prj-more"
+              dir={language === "ar" ? "rtl" : "ltr"}
               aria-haspopup="dialog"
               onClick={() => {
                 setInspecting(true);
@@ -139,11 +141,14 @@ const ProjectCard = ({ project, index, language }: Props) => {
               <span aria-hidden="true" className="prj-more-arrow" />
             </button>
           )}
+        </div>
 
+        {/* Second row: the tools, on a strip under the image and lore. */}
+        {tags.length > 0 && (
           <div className="prj-foot">
             <Stack tags={tags} />
           </div>
-        </div>
+        )}
       </article>
 
       {inspecting && (
@@ -175,12 +180,17 @@ type DialogProps = {
 // Esc closes, focus returns to "Read more"). Clicking outside closes it.
 const ProjectDialog = ({ project, title, host, tags, t, dir, onClose }: DialogProps) => {
   const ref = useRef<HTMLDialogElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
     dialog.showModal();
+    // Start at the top with focus on the panel itself: by default the
+    // browser focuses (and scrolls to) the first button at the bottom.
+    panelRef.current?.focus({ preventScroll: true });
+    dialog.scrollTop = 0;
     // The page behind stays put while the panel is open.
     document.documentElement.classList.add("prj-modal-open");
     return () => {
@@ -199,7 +209,7 @@ const ProjectDialog = ({ project, title, host, tags, t, dir, onClose }: DialogPr
         if (event.target === ref.current) ref.current?.close();
       }}
     >
-      <div className="prj-dialog-panel" dir={dir}>
+      <div ref={panelRef} tabIndex={-1} className="prj-dialog-panel" dir={dir}>
         <div className="prj-dialog-head">
           <h3 id={titleId} className="prj-dialog-title">
             {title}

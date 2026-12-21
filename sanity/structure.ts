@@ -51,7 +51,30 @@ export const structure: StructureResolver = (S) =>
         .id("introduction")
         .title("Introduction")
         .icon(DocumentTextIcon)
-        .child(fixedEntries(S, "introduction-entries", "Introduction", INTRO_KEYS)),
+        .child(
+          S.list()
+            .id("introduction-menu")
+            .title("Introduction")
+            .items([
+              S.listItem()
+                .id("introduction-text")
+                .title("Text & artwork")
+                .icon(DocumentTextIcon)
+                .child(fixedEntries(S, "introduction-entries", "Introduction", INTRO_KEYS)),
+              // The videos live in Site settings; this opens that document
+              // ("Introduction section" fields) from where you'd look for them.
+              S.listItem()
+                .id("introduction-videos")
+                .title("Background videos")
+                .icon(PlayIcon)
+                .child(
+                  S.document()
+                    .schemaType("siteSettings")
+                    .documentId(SITE_SETTINGS_ID)
+                    .title("Introduction background videos")
+                ),
+            ])
+        ),
 
       S.listItem()
         .id("education")
