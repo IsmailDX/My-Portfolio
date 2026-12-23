@@ -1,19 +1,18 @@
 "use client";
 import React from "react";
 import Image from "next/image";
-import type { ColorImage, Content, Education, IntroSettings, Media } from "@/types/sanity";
+import type { Education, Intro, SanityImage } from "@/types/sanity";
 import type { ColorMode, Language } from "@/lib/preferences";
 import { sanityLoader } from "@/lib/sanityImage";
 import AnimatedContainer from "../shared/AnimatedContainer";
 import IntroScreen from "./intro/IntroScreen";
 
 type Props = {
-  items: Media[];
-  content: Content[];
-  colorImages: ColorImage[];
+  // The "My Story" title artwork for this language.
+  titleArt?: SanityImage | null;
+  // Introduction text, background video and artwork (Studio: Introduction).
+  intro: Intro;
   education: Education[];
-  // Background videos uploaded in the Studio (Site settings).
-  settings?: IntroSettings;
   language: Language;
   colorMode: ColorMode;
   // True once the intro loading screen is gone, so the title art animates in
@@ -24,23 +23,16 @@ type Props = {
 };
 
 const SectionOne = ({
-  items,
-  content,
-  colorImages,
+  titleArt,
+  intro,
   education,
-  settings,
   language,
   colorMode,
   introReady,
   onTitleArtLoad,
 }: Props) => {
-  const hero = items.find((item) => item.language === language);
-  const background = colorImages.find(
-    (item) => item.name === `section1BodyImage-1-${colorMode}`
-  );
-  const body = content.find((item) => item.name === `section1Body-${language}`);
-
-  if (!hero) return null;
+  const hero = titleArt;
+  const background = intro?.artwork?.[colorMode];
 
   return (
     <section>
@@ -58,9 +50,10 @@ const SectionOne = ({
           }`}
         />
         {/* Slides in with a transform rather than a margin: same motion, but
-            it doesn't re-layout the page every frame (no layout shift). */}
+            it doesn't re-layout the page every frame (no layout shift). On
+            phones it only fades in, staying in place. */}
         <AnimatedContainer
-          initialClassName="opacity-0 translate-x-36"
+          initialClassName="opacity-0 md:translate-x-36"
           transitionClassName="transition-all delay-[300ms] duration-[600ms]"
           whileInViewClassName="opacity-100 translate-x-0"
           className={`absolute w-full h-fit flex-shrink object-contain z-10 select-none ${
@@ -71,7 +64,7 @@ const SectionOne = ({
           active={introReady}
           once
         >
-          {hero.image && (
+          {hero?.image && (
             <Image
               loader={sanityLoader}
               src={hero.image}
@@ -101,10 +94,11 @@ const SectionOne = ({
               into it without an edge. */}
           <div aria-hidden="true" className="sm:h-36 h-24" />
           <IntroScreen
-            body={body}
+            heading={intro?.heading}
+            body={intro?.body}
             education={education}
             background={background}
-            settings={settings}
+            video={colorMode === "dark" ? intro?.videoDark : intro?.videoLight}
             language={language}
             colorMode={colorMode}
           />

@@ -23,7 +23,7 @@ export const tool = defineType({
           const client = context.getClient({ apiVersion: "2024-01-01" });
           const id = context.document?._id.replace(/^drafts\./, "");
           const clash = await client.fetch<string | null>(
-            `*[(_type == "tool" || (_type == "myStoryPage" && type == "content")) && lower(name) == lower($name) && !(_id in [$id, $draft])][0].name`,
+            `*[(_type == "tool" || _type == "myStoryPage") && lower(name) == lower($name) && !(_id in [$id, $draft])][0].name`,
             { name: value.trim(), id, draft: `drafts.${id}` }
           );
           return clash ? `"${clash}" already exists. Pick it on the project instead.` : true;

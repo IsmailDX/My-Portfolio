@@ -1,56 +1,76 @@
 import groq from "groq";
 
-// Image projection shared by every query: the CDN url, the blur placeholder
-// (LQIP) Sanity generates on upload, and the real size (prevents layout shift).
-const image = groq`
-  "image": image.asset->url,
-  "lqip": image.asset->metadata.lqip,
-  "dimensions": image.asset->metadata.dimensions{width, height}
-`;
+// The CDN url, the blur placeholder (LQIP) Sanity generates on upload, and
+// the real size (prevents layout shift) of an image field.
+const imageFields = (field: string) => groq`
+  "image": ${field}.asset->url,
+  "lqip": ${field}.asset->metadata.lqip,
+  "dimensions": ${field}.asset->metadata.dimensions{width, height}`;
+const image = (field: string) => groq`{${imageFields(field)}}`;
 
-// Everything the story page needs, in a single request. Sorting and language
-// filtering happen here instead of in the browser.
+// Text in the page's language, falling back to English when the Arabic
+// translation is still empty.
+const t = (field: string) => groq`coalesce(${field}[$language], ${field}.en)`;
+
+// Everything the story page needs, in a single request, already in the
+// requested language. Dates are formatted afterwards (see fetch.ts).
 export const storyPageQuery = groq`{
-  "media": *[_type == "myStoryPage" && type == "media"]{
-    _id, name, colorMode, language, ${image},
-    "video": video.asset->url
+  "hero": *[_id == "storyHero"][0]{
+    "dark": {${imageFields("photo.dark")}, "video": video.dark.asset->url},
+    "light": {${imageFields("photo.light")}, "video": video.light.asset->url},
+    "titleArt": ${image(`coalesce(titleArt[$language], titleArt.en)`)}
   },
-  "content": *[_type == "myStoryPage" && type == "content"]
-    | order(coalesce(order, 999) asc, lower(name) asc){
-    _id, name, language, header, content, description, descriptionAr, order, ${image}
+  "intro": *[_id == "introduction"][0]{
+    "heading": ${t("heading")},
+    "body": ${t("body")},
+    "artwork": { "dark": ${image("artwork.dark")}, "light": ${image("artwork.light")} },
+    "videoDark": video.dark.asset->url,
+    "videoLight": video.light.asset->url
   },
-  "colorImages": *[_type == "myStoryPage" && type == "ColorImage"]{
-    _id, name, colorMode, ${image}
+  "education": *[_type == "education" && defined(title)] | order(graduated asc){
+    _id,
+    "name": ${t("title")},
+    "schoolName": ${t("school")},
+    "graduateLocation": ${t("location")},
+    graduated,
+    ${imageFields("image")}
   },
-  "education": *[_type == "education" && type != "certificate" && language == $language]
-    | order(coalesce(order, 999) asc, _id asc){
-      _id, name, schoolName, graduateDate, graduateLocation, ${image}
-    },
-  "certificates": *[_type == "education" && type == "certificate"]
-    | order(coalesce(order, 999) asc, _id asc){
-      _id, name, ${image}
-    },
-  "experience": *[_type == "experience" && language == $language]
-    | order(coalesce(order, 999) asc, _id asc){
-      _id, jobTitle, company, country, employment_status, employment_period,
-      responsibilities, language, order
-    },
-  // Projects fall back to English when there are none in the requested
-  // language (all projects are currently English only).
-  "projects": select(
-    count(*[_type == "projects" && language == $language]) > 0 =>
-      *[_type == "projects" && language == $language],
-    *[_type == "projects" && (language == "en" || !defined(language))]
-  ) | order(coalesce(order, 999) asc, _id asc){
-    _id, projectTitle, ${image}, description, technologies, webLink, language,
-    "stack": stack[]->{ _id, name, tagColor }
+  "skills": *[_type == "myStoryPage" && defined(header)] | order(orderRank asc, lower(name) asc){
+    _id, name, header,
+    "description": lore[$language],
+    ${imageFields("image")}
   },
-  "intro": *[_id == "siteSettings"][0]{
-    "videoDark": introVideoDark.asset->url,
-    "videoLight": introVideoLight.asset->url
+  "skillsBackground": *[_id == "skillsSection"][0]{
+    "dark": ${image("background.dark")},
+    "light": ${image("background.light")}
   },
-  "contact": *[_id == "siteSettings"][0]{
-    "videoDark": contactVideoDark.asset->url,
-    "videoLight": contactVideoLight.asset->url
+  "experience": *[_type == "experience" && defined(title)] | order(current desc, startDate desc){
+    _id,
+    "jobTitle": ${t("title")},
+    "company": ${t("organization")},
+    country, employmentType, startDate, endDate, current,
+    "responsibilities": ${t("duties")}
+  },
+  "certificates": *[_type == "certificate"] | order(orderRank asc){
+    _id,
+    "name": ${t("title")},
+    ${imageFields("image")}
+  },
+  "projects": *[_type == "projects" && defined(title)] | order(orderRank asc){
+    _id,
+    "projectTitle": ${t("title")},
+    "description": ${t("summary")},
+    // The card's text direction: Arabic only when it has an Arabic title.
+    "language": select($language == "ar" && defined(title.ar) => "ar", "en"),
+    technologies, webLink,
+    "stack": stack[]->{ _id, name, tagColor },
+    ${imageFields("image")}
+  },
+  "contact": *[_id == "contactSection"][0]{
+    "videoDark": video.dark.asset->url,
+    "videoLight": video.light.asset->url
   }
 }`;
+
+// The CV behind "Download CV", "Skip to CV" and /cv.
+export const cvQuery = groq`*[_id == "contactSection"][0].cv.asset->{url, originalFilename}`;

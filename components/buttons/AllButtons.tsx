@@ -33,37 +33,46 @@ const AllButtons = ({ onToggleTheme, onThemeIntent }: Props) => {
   return (
     <nav
       aria-label="Main"
-      className="absolute top-[50%] sm:w-[340px] w-[70%] h-fit flex flex-col justify-center items-center space-y-3"
+      className="er-menu absolute top-[50%] sm:w-[340px] w-[78%] h-fit flex flex-col justify-center items-center sm:gap-3 gap-2"
     >
       {language === "en" ? (
-        <ButtonHome title="Start the journey" href={STORY_PATHS.en} languageKey="en" />
+        <ButtonHome title="Start the journey" href={STORY_PATHS.en} languageKey="en" primary />
       ) : (
-        <ButtonHome title="ابدأ الرحلة" href={STORY_PATHS.ar} languageKey="ar" />
+        <ButtonHome title="ابدأ الرحلة" href={STORY_PATHS.ar} languageKey="ar" primary />
       )}
-      <div className="relative w-full">
-        <ButtonHome
-          title={colorMode === "dark" ? "Light mode" : "Dark mode"}
-          onClick={(event) => {
-            setTriedTheme(true);
-            if (onToggleTheme) onToggleTheme(originOf(event));
-            else toggleColorMode();
-          }}
-          onIntent={onThemeIntent}
-        />
-        <span
-          aria-hidden="true"
-          className={`theme-hint ${isArabic ? "theme-hint-rtl arabic" : "font-garamond"} ${
-            triedTheme ? "theme-hint-gone" : ""
-          }`}
-        >
-          <span className="theme-hint-spark">✦</span>
-          {isArabic ? "اضغط لتأثير رائع" : "Click for a cool effect"}
-        </span>
-      </div>
+      <ButtonHome
+        title={colorMode === "dark" ? "Light mode" : "Dark mode"}
+        onClick={(event) => {
+          setTriedTheme(true);
+          if (onToggleTheme) onToggleTheme(originOf(event));
+          else toggleColorMode();
+        }}
+        onIntent={onThemeIntent}
+        badge={
+          <span
+            aria-hidden="true"
+            className={`theme-hint ${isArabic ? "theme-hint-rtl arabic" : "font-garamond"} ${
+              triedTheme ? "theme-hint-gone" : ""
+            }`}
+          >
+            <span className="theme-hint-spark">✦</span>
+            <span className="theme-hint-text">
+              {isArabic ? "اضغط لتأثير رائع" : "Click for a cool effect"}
+            </span>
+          </span>
+        }
+      />
       {language === "en" ? (
         <ButtonHome title="عربي" onClick={toggleLanguage} languageKey="ar" />
       ) : (
         <ButtonHome title="English" onClick={toggleLanguage} languageKey="en" />
+      )}
+      {/* Straight to the CV PDF (/cv redirects to the file uploaded in the
+          Studio), for visitors who want the facts first. */}
+      {language === "en" ? (
+        <ButtonHome title="Skip to CV" href="/cv" newTab languageKey="en" />
+      ) : (
+        <ButtonHome title="السيرة الذاتية" href="/cv" newTab languageKey="ar" />
       )}
     </nav>
   );

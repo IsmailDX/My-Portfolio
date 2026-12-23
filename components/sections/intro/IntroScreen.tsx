@@ -2,7 +2,8 @@
 import React, { useRef } from "react";
 import Image from "next/image";
 import { PortableText } from "@portabletext/react";
-import type { ColorImage, Content, Education, IntroSettings } from "@/types/sanity";
+import type { PortableTextBlock } from "@portabletext/react";
+import type { Education, SanityImage } from "@/types/sanity";
 import type { ColorMode, Language } from "@/lib/preferences";
 import { sanityLoader } from "@/lib/sanityImage";
 import { useInView } from "@/lib/useInView";
@@ -11,10 +12,13 @@ import BackgroundVideo from "../contact/BackgroundVideo";
 import PsGlyph from "@/components/shared/PsGlyph";
 
 type Props = {
-  body?: Content;
+  heading?: string | null;
+  body?: PortableTextBlock[] | null;
   education: Education[];
-  background?: ColorImage;
-  settings?: IntroSettings;
+  // Shown while the video loads, or when there is none.
+  background?: SanityImage | null;
+  // Looping background video for the current theme.
+  video?: string | null;
   language: Language;
   colorMode: ColorMode;
 };
@@ -56,12 +60,11 @@ const GraceIcon = () => (
 // bar (framed icon, name and role, where the game names the grace), the lore,
 // and the education records as menu rows that light up like the in-game
 // cursor, with button prompts in the bottom corner.
-const IntroScreen = ({ body, education, background, settings, language, colorMode }: Props) => {
+const IntroScreen = ({ heading, body, education, background, video, language, colorMode }: Props) => {
   const t = copy[language];
   const isArabic = language === "ar";
   const ref = useRef<HTMLElement>(null);
   const revealed = useInView(ref, { once: true, rootMargin: "0px 0px -25% 0px" });
-  const video = colorMode === "dark" ? settings?.videoDark : settings?.videoLight;
 
   return (
     <section
@@ -69,7 +72,7 @@ const IntroScreen = ({ body, education, background, settings, language, colorMod
       dir={isArabic ? "rtl" : "ltr"}
       data-defer-bg
       data-revealed={revealed}
-      aria-label={body?.header || t.name}
+      aria-label={heading || t.name}
       className={`er-intro ${colorMode === "light" ? "er-intro-light" : ""} ${isArabic ? "arabic" : ""}`}
     >
       {/* The scene rises out of the cloud band above (masked at the top). */}
@@ -83,7 +86,7 @@ const IntroScreen = ({ body, education, background, settings, language, colorMod
             sizes="100vw"
             className="object-cover select-none"
             placeholder={background.lqip ? "blur" : "empty"}
-            blurDataURL={background.lqip}
+            blurDataURL={background.lqip ?? undefined}
           />
         )}
         {video && <BackgroundVideo key={video} src={video} />}
@@ -102,11 +105,11 @@ const IntroScreen = ({ body, education, background, settings, language, colorMod
         </div>
 
         <div className="er-intro-body">
-          {body?.content && (
+          {body && body.length > 0 && (
             <div>
-              {body.header && <h2 className="er-intro-label">{body.header}</h2>}
+              {heading && <h2 className="er-intro-label">{heading}</h2>}
               <div className="er-intro-lore">
-                <PortableText value={body.content} />
+                <PortableText value={body} />
               </div>
             </div>
           )}

@@ -1,118 +1,58 @@
 import { defineField, defineType } from "sanity";
 import { BookIcon } from "@sanity/icons";
-import {
-  imageField,
-  joinSubtitle,
-  languageField,
-  languageLabel,
-  legacyBlurField,
-  orderField,
-} from "./shared";
+import { requireEnglish } from "./fieldTypes";
+import { formatMonthYear } from "../../lib/dates";
 
+// A degree or diploma, in both languages. Shown in the Education part of the
+// Introduction screen, oldest first (by graduation date).
 export const education = defineType({
   name: "education",
-  title: "Education & certificates",
+  title: "Degree or diploma",
   type: "document",
   icon: BookIcon,
   fields: [
     defineField({
-      name: "type",
-      title: "Type",
-      type: "string",
-      description:
-        "Degrees appear in the Education section (one per language). Certificates appear in the Certificates carousel for both languages.",
-      options: {
-        list: [
-          { title: "Degree / diploma", value: "education" },
-          { title: "Certificate", value: "certificate" },
-        ],
-        layout: "radio",
-        direction: "horizontal",
-      },
-      initialValue: "certificate",
+      name: "title",
+      title: "Degree",
+      type: "localeString",
+      validation: requireEnglish,
+    }),
+    defineField({
+      name: "school",
+      title: "School",
+      type: "localeString",
+      validation: requireEnglish,
+    }),
+    defineField({
+      name: "location",
+      title: "Location",
+      type: "localeString",
+      description: "e.g. UAE, Dubai",
+    }),
+    defineField({
+      name: "graduated",
+      title: "Graduated",
+      type: "date",
+      options: { dateFormat: "MMMM YYYY" },
       validation: (rule) => rule.required(),
     }),
     defineField({
-      name: "name",
-      title: "Name",
-      type: "string",
-      validation: (rule) => rule.required(),
+      name: "image",
+      title: "Photo",
+      type: "image",
+      description: "A photo of the school.",
+      options: { hotspot: true },
     }),
-    defineField({
-      name: "schoolName",
-      title: "School name",
-      type: "string",
-      hidden: ({ document }) => document?.type === "certificate",
-    }),
-    defineField({
-      name: "graduateDate",
-      title: "Graduation date",
-      type: "string",
-      hidden: ({ document }) => document?.type === "certificate",
-    }),
-    defineField({
-      name: "graduateLocation",
-      title: "Graduation location",
-      type: "string",
-      hidden: ({ document }) => document?.type === "certificate",
-    }),
-    {
-      ...languageField,
-      hidden: ({ document }) => document?.type === "certificate",
-      validation: (rule) =>
-        rule.custom((value, { document }) =>
-          document?.type === "education" && !value
-            ? "Degrees need a language"
-            : true
-        ),
-    },
-    {
-      ...imageField,
-      validation: (rule) =>
-        rule.custom((value, { document }) =>
-          document?.type === "certificate" && !value
-            ? "Certificates need an image"
-            : true
-        ),
-    },
-    {
-      ...orderField,
-      description: "Position in the Certificates carousel (0 is first).",
-      hidden: ({ document }) => document?.type !== "certificate",
-    },
-    defineField({
-      name: "colorMode",
-      title: "Color mode",
-      type: "string",
-      hidden: true,
-    }),
-    legacyBlurField,
   ],
   orderings: [
-    {
-      title: "Display order",
-      name: "orderAsc",
-      by: [{ field: "order", direction: "asc" }],
-    },
+    { title: "Oldest first", name: "graduatedAsc", by: [{ field: "graduated", direction: "asc" }] },
   ],
   preview: {
-    select: {
-      title: "name",
-      type: "type",
-      school: "schoolName",
-      language: "language",
-      media: "image",
-    },
-    prepare({ title, type, school, language, media }) {
-      return {
-        title,
-        subtitle: joinSubtitle(
-          type === "certificate" ? "Certificate" : "Degree",
-          school,
-          languageLabel(language)
-        ),
-        media,
-      };
-    },
+    select: { title: "title.en", school: "school.en", graduated: "graduated", media: "image" },
+    prepare: ({ title, school, graduated, media }) => ({
+      title: title || "New degree",
+      subtitle: [school, formatMonthYear(graduated, "en")].filter(Boolean).join(" · "),
+      media,
+    }),
   },
 });

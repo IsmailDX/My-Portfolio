@@ -94,7 +94,7 @@ const ProjectCard = ({ project, index, language }: Props) => {
               sizes="(max-width: 699px) 45vw, (max-width: 1199px) 50vw, 33vw"
               className="prj-shot"
               placeholder={project.lqip ? "blur" : "empty"}
-              blurDataURL={project.lqip}
+              blurDataURL={project.lqip ?? undefined}
             />
           )}
         </div>
@@ -227,7 +227,7 @@ const ProjectDialog = ({ project, title, host, tags, t, dir, onClose }: DialogPr
               sizes="(max-width: 800px) 92vw, 760px"
               className="prj-shot"
               placeholder={project.lqip ? "blur" : "empty"}
-              blurDataURL={project.lqip}
+              blurDataURL={project.lqip ?? undefined}
             />
           </div>
         )}

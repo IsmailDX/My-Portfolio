@@ -1,118 +1,85 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { RocketIcon } from "@sanity/icons";
-import {
-  imageField,
-  joinSubtitle,
-  languageField,
-  languageLabel,
-  legacyBlurField,
-  orderField,
-} from "./shared";
+import { orderRankField, orderRankOrdering } from "@sanity/orderable-document-list";
+import { requireEnglish } from "./fieldTypes";
 
+// A project card, in both languages. Drag projects into order in the
+// Projects list.
 export const projects = defineType({
   name: "projects",
-  title: "Projects",
+  title: "Project",
   type: "document",
   icon: RocketIcon,
   fields: [
     defineField({
-      name: "projectTitle",
-      title: "Project title",
-      type: "string",
+      name: "title",
+      title: "Project name",
+      type: "localeString",
+      validation: requireEnglish,
+    }),
+    defineField({
+      name: "image",
+      title: "Screenshot",
+      type: "image",
+      options: { hotspot: true },
       validation: (rule) => rule.required(),
     }),
-    { ...imageField, validation: (rule) => rule.required() },
     defineField({
-      name: "description",
+      name: "summary",
       title: "Description",
-      type: "array",
-      of: [{ type: "block" }],
+      type: "localeBlockContent",
+      validation: requireEnglish,
     }),
     defineField({
       name: "stack",
       title: "Tech stack",
       type: "array",
       description:
-        "Shown as #tags on the card, in this order (drag to reorder). Search your skill cards or tools; if one is missing, use \"Create new\". Tag colours are set on the skill card or tool.",
+        "Shown as #tags on the card, in this order (drag to reorder). Search your skills or tools; if one is missing, use “Create new”. Tag colours are set on the skill or tool.",
       of: [
         defineArrayMember({
           type: "reference",
           to: [{ type: "myStoryPage" }, { type: "tool" }],
-          options: {
-            // Only skill cards and tools, not the other story page entries.
-            filter: '_type == "tool" || (type == "content" && !(name match "section1Body*"))',
-          },
+          // Only skills (they have a category) and tools.
+          options: { filter: '_type == "tool" || defined(header)' },
         }),
       ],
       validation: (rule) => rule.unique().error("This one is already in the stack."),
     }),
     defineField({
+      name: "webLink",
+      title: "Link",
+      type: "url",
+      description: "The live site or repository the card opens.",
+      validation: (rule) => rule.uri({ scheme: ["http", "https"] }),
+    }),
+    defineField({
       name: "technologies",
       title: "Old tags (replaced by Tech stack)",
       type: "array",
-      description:
-        "Typed-in tags from before. The card uses them only while Tech stack is empty.",
+      description: "Typed-in tags from before. The card uses them only while Tech stack is empty.",
       readOnly: true,
       hidden: ({ value }) => !Array.isArray(value) || value.length === 0,
       of: [
         defineArrayMember({
           type: "object",
           fields: [
-            defineField({
-              name: "tech",
-              title: "Tech",
-              type: "string",
-              validation: (rule) => rule.required(),
-            }),
-            defineField({
-              name: "color",
-              title: "Color",
-              type: "string",
-              description: "Any CSS color, e.g. #61dafb",
-            }),
+            defineField({ name: "tech", title: "Tech", type: "string" }),
+            defineField({ name: "color", title: "Color", type: "string" }),
           ],
           preview: { select: { title: "tech", subtitle: "color" } },
         }),
       ],
     }),
-    defineField({
-      name: "webLink",
-      title: "Web link",
-      type: "url",
-      description: "Live site or repository the card links to.",
-      validation: (rule) => rule.uri({ scheme: ["http", "https"] }),
-    }),
-    {
-      ...languageField,
-      description:
-        "Arabic page falls back to English projects when no Arabic ones exist.",
-    },
-    orderField,
-    legacyBlurField,
+    orderRankField({ type: "projects" }),
   ],
-  orderings: [
-    {
-      title: "Display order",
-      name: "orderAsc",
-      by: [{ field: "order", direction: "asc" }],
-    },
-  ],
+  orderings: [orderRankOrdering],
   preview: {
-    select: {
-      title: "projectTitle",
-      language: "language",
-      order: "order",
-      media: "image",
-    },
-    prepare({ title, language, order, media }) {
-      return {
-        title,
-        subtitle: joinSubtitle(
-          languageLabel(language),
-          order != null ? `#${order}` : undefined
-        ),
-        media,
-      };
-    },
+    select: { title: "title.en", media: "image", link: "webLink" },
+    prepare: ({ title, media, link }) => ({
+      title: title || "New project",
+      subtitle: link?.replace(/^https?:\/\//, "").replace(/\/$/, ""),
+      media,
+    }),
   },
 });

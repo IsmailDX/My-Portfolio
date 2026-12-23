@@ -1,87 +1,101 @@
 import { defineField, defineType } from "sanity";
 import { CaseIcon } from "@sanity/icons";
-import { joinSubtitle, languageField, languageLabel, orderField } from "./shared";
+import { requireEnglish } from "./fieldTypes";
+import { COUNTRIES, EMPLOYMENT_TYPES } from "../../lib/employment";
+import { formatPeriod } from "../../lib/dates";
 
+// One entry per job, in both languages. The site lists them newest first
+// (by start date) and writes the dates in each language itself.
 export const experience = defineType({
   name: "experience",
   title: "Experience",
   type: "document",
   icon: CaseIcon,
+  fieldsets: [{ name: "when", title: "When", options: { columns: 2 } }],
   fields: [
     defineField({
-      name: "jobTitle",
+      name: "title",
       title: "Job title",
-      type: "string",
-      validation: (rule) => rule.required(),
+      type: "localeString",
+      validation: requireEnglish,
     }),
     defineField({
-      name: "company",
+      name: "organization",
       title: "Company",
+      type: "localeString",
+      validation: requireEnglish,
+    }),
+    defineField({
+      name: "employmentType",
+      title: "Employment type",
       type: "string",
+      options: {
+        list: Object.entries(EMPLOYMENT_TYPES).map(([value, label]) => ({ title: label.en, value })),
+        layout: "radio",
+        direction: "horizontal",
+      },
       validation: (rule) => rule.required(),
     }),
     defineField({
       name: "country",
       title: "Country",
       type: "string",
-      description: "Controls the flag shown on the card.",
-      options: {
-        list: [
-          { title: "United Arab Emirates", value: "uae" },
-          { title: "Egypt", value: "egy" },
-        ],
-        layout: "radio",
-        direction: "horizontal",
-      },
+      description: "Shown as a flag on the card.",
+      options: { list: COUNTRIES, layout: "radio", direction: "horizontal" },
     }),
     defineField({
-      name: "employment_status",
-      title: "Employment status",
-      type: "string",
-      description: "e.g. Full-time, Part-time, Internship, Present",
+      name: "startDate",
+      title: "Started",
+      type: "date",
+      fieldset: "when",
+      options: { dateFormat: "MMMM YYYY" },
+      validation: (rule) => rule.required(),
     }),
     defineField({
-      name: "employment_period",
-      title: "Employment period",
-      type: "string",
-      description: "e.g. Jan 2023 – Present",
+      name: "endDate",
+      title: "Ended",
+      type: "date",
+      fieldset: "when",
+      options: { dateFormat: "MMMM YYYY" },
+      hidden: ({ parent }) => Boolean(parent?.current),
+      validation: (rule) =>
+        rule.custom((value, { document }) => {
+          if (document?.current) return true;
+          if (!value) return "Add the end date, or tick “I still work here”.";
+          return typeof document?.startDate === "string" && value < document.startDate
+            ? "The end date is before the start date."
+            : true;
+        }),
     }),
     defineField({
-      name: "responsibilities",
+      name: "current",
+      title: "I still work here",
+      type: "boolean",
+      fieldset: "when",
+      initialValue: false,
+    }),
+    defineField({
+      name: "duties",
       title: "Responsibilities",
-      type: "array",
-      of: [{ type: "block" }],
+      type: "localeBlockContent",
+      description: "A short bullet list works best.",
+      validation: requireEnglish,
     }),
-    { ...languageField, validation: (rule) => rule.required() },
-    {
-      ...orderField,
-      description:
-        "0 is shown first. Also picks the character illustration (order 0 → body1, 1 → body2…).",
-    },
   ],
   orderings: [
-    {
-      title: "Display order",
-      name: "orderAsc",
-      by: [{ field: "order", direction: "asc" }],
-    },
+    { title: "Newest first", name: "startDesc", by: [{ field: "startDate", direction: "desc" }] },
   ],
   preview: {
     select: {
-      title: "jobTitle",
-      company: "company",
-      language: "language",
-      order: "order",
+      title: "title.en",
+      company: "organization.en",
+      start: "startDate",
+      end: "endDate",
+      current: "current",
     },
-    prepare({ title, company, language, order }) {
-      return {
-        title,
-        subtitle: joinSubtitle(
-          company,
-          languageLabel(language),
-          order != null ? `#${order}` : undefined
-        ),
-      };
-    },
+    prepare: ({ title, company, start, end, current }) => ({
+      title: title || "New job",
+      subtitle: [company, formatPeriod(start, end, current, "en", true)].filter(Boolean).join(" · "),
+    }),
   },
 });

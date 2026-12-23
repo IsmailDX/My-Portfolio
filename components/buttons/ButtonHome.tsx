@@ -11,18 +11,27 @@ type ButtonProps = {
   onIntent?: () => void;
   // Renders a link instead of a button (for navigation).
   href?: string;
+  // Opens the link in a new tab as a plain <a> (for files such as the CV).
+  newTab?: boolean;
+  // The highlighted option while nothing is hovered or focused, like the
+  // selected entry of a game's title menu.
+  primary?: boolean;
   languageKey?: "en" | "ar";
+  // Decoration shown beside the label (e.g. the theme option's hint tag).
+  badge?: React.ReactNode;
 };
 
-const className = `er-menu-button w-full bg-[#0f0e0c]/95 hover:bg-[#1d1a14]/95 flex justify-center items-center py-2 px-2 border-2
-border-[#6f6f63] shadow-[0_0px_3px_1px_rgba(111,111,99,1)] cursor-pointer focus:outline-none`;
-
+// Title-menu option: serif capitals on the dark scene, with a band of warm
+// light behind the hovered or focused one (styles: .er-menu-button).
 const ButtonHome = ({
   title,
   onClick,
   onIntent,
   href,
+  newTab,
+  primary,
   languageKey,
+  badge,
 }: ButtonProps) => {
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     playSound(sounds.click);
@@ -33,25 +42,36 @@ const ButtonHome = ({
     onIntent?.();
   };
 
+  const common = {
+    className: `er-menu-button${badge ? " er-menu-button-hinted" : ""}`,
+    "data-primary": primary ? "" : undefined,
+    onClick: handleClick,
+    onMouseEnter: handleHover,
+  };
+
   const label = (
     <span
       lang={languageKey}
-      className={`text-[#b5b5af] select-none text-center font-mantinia text-sm uppercase ${
-        languageKey === "ar" ? "arabic text-[20px]" : ""
+      className={`er-menu-label select-none ${
+        languageKey === "ar" ? "arabic er-menu-label-ar" : "font-garamond"
       }`}
     >
       {title}
+      {badge}
     </span>
   );
 
+  if (href && newTab) {
+    return (
+      <a {...common} href={href} target="_blank" rel="noopener">
+        {label}
+      </a>
+    );
+  }
+
   if (href) {
     return (
-      <Link
-        href={href}
-        className={className}
-        onClick={handleClick}
-        onMouseEnter={handleHover}
-      >
+      <Link {...common} href={href}>
         {label}
       </Link>
     );
@@ -59,10 +79,8 @@ const ButtonHome = ({
 
   return (
     <button
+      {...common}
       type="button"
-      className={className}
-      onClick={handleClick}
-      onMouseEnter={handleHover}
       onFocus={onIntent}
       onTouchStart={onIntent}
     >

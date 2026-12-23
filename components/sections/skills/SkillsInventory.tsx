@@ -12,7 +12,7 @@ import {
   GiScrollUnfurled,
 } from "react-icons/gi";
 import type { IconType } from "react-icons";
-import type { Content, Experience, Project } from "@/types/sanity";
+import type { Experience, Project, Skill } from "@/types/sanity";
 import type { Language } from "@/lib/preferences";
 import { sanityLoader } from "@/lib/sanityImage";
 import { mentionsSkill, normaliseSkill, skillLore } from "@/lib/skillLore";
@@ -25,7 +25,7 @@ import { playSound, sounds } from "@/lib/sound";
 // inspects it; arrow keys move through the grid and Q / E switch category.
 
 type Props = {
-  skills: Content[];
+  skills: Skill[];
   experience: Experience[];
   projects: Project[];
   language: Language;
@@ -83,7 +83,7 @@ const plainText = (blocks?: PortableTextBlock[]) =>
     .join("\n");
 
 type Item = {
-  skill: Content;
+  skill: Skill;
   category: Category;
   kind?: string;
   effect?: string;
@@ -114,7 +114,7 @@ const SkillsInventory = ({ skills, experience, projects, language }: Props) => {
           category,
           kind: lore?.kind[language],
           effect:
-            (isArabic ? skill.descriptionAr : skill.description)?.trim() ||
+            skill.description?.trim() ||
             lore?.effect[language],
           projects: projects.filter(
             (project, index) =>
@@ -128,7 +128,7 @@ const SkillsInventory = ({ skills, experience, projects, language }: Props) => {
       }
     }
     return result;
-  }, [skills, projects, experience, language, isArabic]);
+  }, [skills, projects, experience, language]);
 
   const categories = CATEGORIES.filter((category) =>
     items.some((item) => item.category.key === category.key)

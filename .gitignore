@@ -43,3 +43,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local Sanity dataset backups (not part of the site)
+/sanity-backups/

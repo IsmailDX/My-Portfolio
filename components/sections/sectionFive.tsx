@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import type { Swiper as SwiperInstance } from "swiper";
 import "swiper/css";
@@ -7,7 +7,7 @@ import "swiper/css/navigation";
 import "swiper/css/thumbs";
 import { FreeMode, Navigation, Thumbs } from "swiper/modules";
 import Image from "next/image";
-import { IoIosArrowForward, IoIosArrowBack } from "react-icons/io";
+import { IoChevronBack, IoChevronForward } from "react-icons/io5";
 import type { Certificate } from "@/types/sanity";
 import type { ColorMode, Language } from "@/lib/preferences";
 import { sanityLoader } from "@/lib/sanityImage";
@@ -24,17 +24,12 @@ type Props = {
 
 const SectionFive = ({ language, colorMode, certificates }: Props) => {
   const [thumbsSwiper, setThumbsSwiper] = useState<SwiperInstance | null>(null);
+  const prevRef = useRef<HTMLButtonElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
 
   const heading = (
     <>{language === "en" ? "Certificates" : "الشهادات"}</>
   );
-  const arrowClass = `${
-    colorMode === "dark" ? "text-white" : "text-black"
-  } md:w-[60px] md:h-[60px] w-[40px] h-[40px]`;
-  const arrowButtonClass = `top-[45%] absolute z-50 duration-500 cursor-pointer select-none lg:bg-transparent ${
-    colorMode === "dark" ? "bg-black/30" : ""
-  } rounded-full p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f9e686]/70`;
-
   return (
     <section
       data-defer-bg
@@ -81,56 +76,77 @@ const SectionFive = ({ language, colorMode, certificates }: Props) => {
           >
             {heading}
           </SectionHeading>
-          <div className="lg:w-[50%] w-full overflow-hidden">
-            <Swiper
-              loop={true}
-              spaceBetween={10}
-              navigation={{
-                nextEl: ".button-next-slide",
-                prevEl: ".button-prev-slide",
-              }}
-              thumbs={{
-                swiper:
-                  thumbsSwiper && !thumbsSwiper.destroyed ? thumbsSwiper : null,
-              }}
-              modules={[FreeMode, Navigation, Thumbs]}
-              className="mySwiper3 h-full w-full"
+          {/* The certificate between two gilded diamond arrows (the same
+              buttons as the experience rail), kept clear of its edges. The
+              side padding leaves room for the diamonds' outer frame and hover
+              zoom, which the column (overflow-hidden) would otherwise cut. */}
+          <div
+            className={`exp-rail ${
+              colorMode === "light" ? "exp-rail-light" : ""
+            } lg:w-[56%] w-full flex items-center sm:gap-5 gap-2 px-2`}
+          >
+            <button
+              ref={prevRef}
+              type="button"
+              aria-label={
+                language === "en" ? "Previous certificate" : "الشهادة السابقة"
+              }
+              className="exp-rail-btn cert-arrow"
             >
-              {certificates.map((item) => (
-                <SwiperSlide className="w-full h-fit" key={item._id}>
-                  {item.image && (
-                    <Image
-                      loader={sanityLoader}
-                      src={item.image}
-                      // Real size so slides keep their shape before loading.
-                      width={item.dimensions?.width ?? 500}
-                      height={item.dimensions?.height ?? 500}
-                      sizes="(max-width: 1024px) 100vw, 50vw"
-                      className="w-full h-full object-contain"
-                      alt={item.name}
-                      placeholder={item.lqip ? "blur" : "empty"}
-                      blurDataURL={item.lqip}
-                    />
-                  )}
-                </SwiperSlide>
-              ))}
-              <button
-                type="button"
-                aria-label={language === "en" ? "Next certificate" : "الشهادة التالية"}
-                className={`button-next-slide right-0 ${arrowButtonClass}`}
+              <IoChevronBack aria-hidden="true" />
+            </button>
+            <div className="flex-1 min-w-0 overflow-hidden">
+              <Swiper
+                loop={true}
+                spaceBetween={10}
+                onBeforeInit={(swiper) => {
+                  // The buttons sit outside the slider, so hand Swiper the
+                  // elements themselves rather than a class selector.
+                  const navigation = swiper.params.navigation;
+                  if (navigation && typeof navigation === "object") {
+                    navigation.prevEl = prevRef.current;
+                    navigation.nextEl = nextRef.current;
+                  }
+                }}
+                navigation={{
+                  prevEl: prevRef.current,
+                  nextEl: nextRef.current,
+                }}
+                thumbs={{
+                  swiper:
+                    thumbsSwiper && !thumbsSwiper.destroyed ? thumbsSwiper : null,
+                }}
+                modules={[FreeMode, Navigation, Thumbs]}
+                className="mySwiper3 h-full w-full"
               >
-                <IoIosArrowForward aria-hidden="true" className={arrowClass} />
-              </button>
-              <button
-                type="button"
-                aria-label={
-                  language === "en" ? "Previous certificate" : "الشهادة السابقة"
-                }
-                className={`button-prev-slide left-0 ${arrowButtonClass}`}
-              >
-                <IoIosArrowBack aria-hidden="true" className={arrowClass} />
-              </button>
-            </Swiper>
+                {certificates.map((item) => (
+                  <SwiperSlide className="w-full h-fit" key={item._id}>
+                    {item.image && (
+                      <Image
+                        loader={sanityLoader}
+                        src={item.image}
+                        // Real size so slides keep their shape before loading.
+                        width={item.dimensions?.width ?? 500}
+                        height={item.dimensions?.height ?? 500}
+                        sizes="(max-width: 1024px) 100vw, 50vw"
+                        className="w-full h-full object-contain"
+                        alt={item.name}
+                        placeholder={item.lqip ? "blur" : "empty"}
+                        blurDataURL={item.lqip ?? undefined}
+                      />
+                    )}
+                  </SwiperSlide>
+                ))}
+              </Swiper>
+            </div>
+            <button
+              ref={nextRef}
+              type="button"
+              aria-label={language === "en" ? "Next certificate" : "الشهادة التالية"}
+              className="exp-rail-btn cert-arrow"
+            >
+              <IoChevronForward aria-hidden="true" />
+            </button>
           </div>
           <div className="h-[20%] lg:w-[73%] w-full pb-1">
             <Swiper

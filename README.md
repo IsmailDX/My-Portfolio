@@ -68,7 +68,7 @@ The site runs on Cloudflare Workers through the [OpenNext adapter](https://openn
 
 ## How content flows
 
-1. The story page runs **one** GROQ query (`sanity/lib/queries.ts`) that fetches everything for the requested language, already sorted.
+1. The story page runs **one** GROQ query (`sanity/lib/queries.ts`) that fetches everything already in the requested language (Arabic falls back to English where a translation is empty) and sorted. `sanity/lib/fetch.ts` then writes out dates and employment types in that language.
 2. Pages are static and cached. They refresh **every 5 minutes**, or **instantly** when the webhook below is set up.
 3. Images come straight from Sanity's image CDN at the size each screen needs (WebP/AVIF), with automatic blur placeholders (Sanity's LQIP). There is no need to fill in the old "Blur URL" field anymore.
 
@@ -78,7 +78,7 @@ The site runs on Cloudflare Workers through the [OpenNext adapter](https://openn
 2. In [sanity.io/manage](https://www.sanity.io/manage) → project → API → Webhooks → **Create webhook**:
    - URL: `https://ismaildx.com/api/revalidate`
    - Dataset: `production`, Trigger on: Create, Update, Delete
-   - Filter: `_type in ["myStoryPage", "education", "experience", "projects", "siteSettings"]`
+   - Filter: `_type in ["storyHero", "introduction", "education", "myStoryPage", "skillsSection", "experience", "certificate", "projects", "tool", "contactSection"]`
    - Projection: `{_type}`
    - HTTP method: `POST`, Secret: the same value as above
 3. Publishing in the Studio now updates the live site within seconds.
@@ -100,16 +100,17 @@ Spam protection: a hidden honeypot field, server-side validation, and a limit of
 
 ## Content guide (Studio)
 
-The sidebar follows the story page from top to bottom:
+The sidebar follows the story page from top to bottom. Every page holds **English and Arabic side by side** (Arabic fields type right-to-left), and images and videos for **dark and light mode side by side**. An empty Arabic field shows the English on the Arabic page; the Studio warns about it.
 
-- **Story hero**: the photo + looping video per theme, and the "My Story" title art per language.
-- **Introduction**: the intro heading/text per language and the artwork beside it.
-- **Education**: degrees & diplomas, and the section background.
-- **Technical skills**: one list per category; the **+** button creates a card already in that category. "Needs a category" catches cards that would not show up.
-- **Experience**, **Certificates**, **Projects**: use `Display order` (0 = first) to sort.
-- **CV & site settings**: upload a new CV (PDF) and publish. The "Download CV" button and the stable link `/cv` switch to it within seconds; `public/Ismail-Hussein-CV.pdf` is only the fallback when nothing is uploaded.
+- **Story hero**: background video, your photo (per theme) and the "My Story" title artwork (per language).
+- **Introduction**: heading and text, plus the background video and artwork, all on one page.
+- **Education**: one entry per degree, with the graduation month. The site shows them oldest first.
+- **Technical skills**: one list per category; drag cards into order. **Background image** is the section's background.
+- **Experience**: one entry per job, with real start and end months (or "I still work here") and an employment type. The site writes the dates in each language and lists jobs newest first.
+- **Certificates** and **Projects**: drag them into the order the site shows.
+- **Contact & CV**: the CV (PDF) behind "Download CV", "Skip to CV" and the stable link `/cv`, and the contact background video. `public/Ismail-Hussein-CV.pdf` is only the fallback when no CV is uploaded.
 
-Fixed entries show a clear title (e.g. "Hero · Dark mode") and a note saying where they appear. Their key is locked because the site looks them up by it.
+Section pages are single documents: they can't be created, duplicated or deleted by accident.
 
 **Videos**: keep hero videos short, muted H.264 MP4s under ~2 MB. They autoplay on every visit.
 

@@ -4,6 +4,7 @@ import { structureTool } from "sanity/structure";
 import { visionTool } from "@sanity/vision";
 import { media } from "sanity-plugin-media";
 import { schemaTypes } from "./sanity/schemaTypes";
+import { SINGLETONS } from "./sanity/schemaTypes/sections";
 import { structure } from "./sanity/structure";
 import { apiVersion, dataset, projectId } from "./sanity/env";
 import { EldenNavbar, StudioIcon, eldenTheme } from "./sanity/theme";
@@ -25,48 +26,19 @@ export default defineConfig({
     visionTool({ defaultApiVersion: apiVersion }),
   ],
   document: {
-    // Site settings is a single document: open it from the sidebar; it
+    // Section pages are single documents: open them from the sidebar; they
     // cannot be created from the "+" menu, duplicated or deleted. Media tags
     // are made inside the Media tab, not from "+".
     newDocumentOptions: (previous) =>
-      previous.filter((item) => !["siteSettings", "media.tag"].includes(item.templateId)),
+      previous.filter(
+        (item) => ![...SINGLETONS, "media.tag"].includes(item.templateId)
+      ),
     actions: (previous, context) =>
-      context.schemaType === "siteSettings"
+      SINGLETONS.includes(context.schemaType)
         ? previous.filter(({ action }) =>
             ["publish", "discardChanges", "restore"].includes(action ?? "")
           )
         : previous,
   },
-  schema: {
-    types: schemaTypes,
-    // Pre-filled starting points, so new entries land in the right place.
-    templates: (previous) => [
-      ...previous.filter(
-        (template) =>
-          template.schemaType !== "myStoryPage" && template.schemaType !== "education"
-      ),
-      {
-        id: "skill-card",
-        title: "Skill card",
-        schemaType: "myStoryPage",
-        parameters: [{ name: "category", type: "string" }],
-        value: (params: { category?: string } | undefined) => ({
-          type: "content",
-          header: params?.category ?? "frontend",
-        }),
-      },
-      {
-        id: "education-degree",
-        title: "Degree or diploma",
-        schemaType: "education",
-        value: { type: "education" },
-      },
-      {
-        id: "education-certificate",
-        title: "Certificate",
-        schemaType: "education",
-        value: { type: "certificate" },
-      },
-    ],
-  },
+  schema: { types: schemaTypes },
 });

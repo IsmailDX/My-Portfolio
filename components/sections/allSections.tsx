@@ -53,20 +53,24 @@ const AllSections = ({ data, language }: Props) => {
 
   // The loading screen stays up until everything visible on the first screen
   // has actually loaded: its fonts, the hero image and still frame, the title
-  // artwork and the intro background. Only assets that exist are waited for.
-  // The hero video is not: the still frame is its first frame and stays in
-  // place until the video is actually playing, so the swap is invisible.
+  // artwork, the intro background and the hero video, which counts only once
+  // it is actually playing, so the page never opens on the still frame and
+  // then swaps to the video. Only assets that exist are waited for. If the
+  // browser won't autoplay (e.g. low-power mode) the hero reports that rather
+  // than blocking, and useLoadGate's failsafe covers anything that never
+  // reports back.
   const required = useMemo(() => {
-    const hero = data.media.find((item) => item.colorMode === colorMode);
-    const titleArt = data.media.find((item) => item.language === language);
+    const hero = data.hero?.[colorMode];
+    const titleArt = data.hero?.titleArt;
     return [
       loadKeys.fonts,
       hero && loadKeys.heroStill(colorMode),
       hero?.image && loadKeys.heroImage(colorMode),
+      hero?.video && loadKeys.heroVideo(colorMode),
       titleArt?.image && loadKeys.titleArt(language),
       colorMode === "dark" && loadKeys.background(colorMode),
     ].filter((key): key is string => Boolean(key));
-  }, [data.media, colorMode, language]);
+  }, [data.hero, colorMode, language]);
 
   // Wait for the saved theme before deciding, so a light-mode visitor's page
   // isn't revealed on the strength of the (unused) dark assets.
@@ -129,25 +133,23 @@ const AllSections = ({ data, language }: Props) => {
         <LoadingScreen done={ready} />
         <SmoothScroll enabled={ready} watch={mainRef} />
 
-        <Index items={data.media} colorMode={colorMode} onAssetLoad={markLoaded} />
+        <Index scene={data.hero?.[colorMode]} colorMode={colorMode} onAssetLoad={markLoaded} />
 
         <main ref={mainRef} className="w-full h-fit absolute top-[75%] left-0 bg-[#0c141c]">
           <SectionOne
-            items={data.media}
-            content={data.content}
-            colorImages={data.colorImages}
+            titleArt={data.hero?.titleArt}
+            intro={data.intro}
             education={data.education}
-            settings={data.intro}
             language={language}
             colorMode={colorMode}
             introReady={ready}
             onTitleArtLoad={handleTitleArtLoad}
           />
           <SectionThree
-            colorImages={data.colorImages}
+            background={data.skillsBackground?.[colorMode]}
             language={language}
             colorMode={colorMode}
-            content={data.content}
+            skills={data.skills}
             experience={data.experience}
             projects={data.projects}
           />

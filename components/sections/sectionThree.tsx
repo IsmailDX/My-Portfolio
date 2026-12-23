@@ -1,7 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import leaf from "@/public/images/leaf.webp";
-import type { ColorImage, Content, Experience, Project } from "@/types/sanity";
+import type { Experience, Project, SanityImage, Skill } from "@/types/sanity";
 import type { ColorMode, Language } from "@/lib/preferences";
 import { sanityImageUrl } from "@/lib/sanityImage";
 import AnimatedContainer from "../shared/AnimatedContainer";
@@ -9,26 +9,24 @@ import SectionHeading from "@/components/shared/SectionHeading";
 import SkillsInventory from "./skills/SkillsInventory";
 
 type Props = {
-  colorImages: ColorImage[];
+  // Background for the current theme (Studio: Technical skills → Background image).
+  background?: SanityImage | null;
   language: Language;
   colorMode: ColorMode;
-  content: Content[];
+  skills: Skill[];
   experience: Experience[];
   projects: Project[];
 };
 
 const SectionThree = ({
-  colorImages,
+  background,
   language,
   colorMode,
-  content,
+  skills,
   experience,
   projects,
 }: Props) => {
-  const background = colorImages.find(
-    (item) => item.colorMode === `${colorMode}3`
-  );
-  const backgroundUrl = sanityImageUrl(background?.image, { width: 1920 });
+  const backgroundUrl = sanityImageUrl(background?.image ?? undefined, { width: 1920 });
 
   return (
     <section
@@ -76,7 +74,7 @@ const SectionThree = ({
           once
         >
           <SkillsInventory
-            skills={content}
+            skills={skills}
             experience={experience}
             projects={projects}
             language={language}

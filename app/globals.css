@@ -250,6 +250,71 @@ html {
         text-transform: none;
     }
 
+    /* Tiles that light up like .er-button on hover (the contact section's
+       social links), keeping their own shape and size. */
+    .er-glow {
+        position: relative;
+        color: #f0d898;
+        border-color: rgba(217, 182, 106, 0.3);
+        transition: color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.15s ease;
+    }
+    .er-glow::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: radial-gradient(60% 130% at 50% 50%, rgba(226, 196, 126, 0.3), transparent 72%);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        pointer-events: none;
+    }
+    .er-glow > * {
+        position: relative;
+    }
+    .er-glow-label {
+        color: rgba(255, 255, 255, 0.8);
+        transition: color 0.25s ease, text-shadow 0.25s ease;
+    }
+    .er-glow:hover,
+    .er-glow:focus-visible {
+        color: #fff4d1;
+        border-color: rgba(226, 196, 126, 0.9);
+        box-shadow: 0 0 18px rgba(226, 196, 126, 0.18);
+    }
+    .er-glow:hover::before,
+    .er-glow:focus-visible::before {
+        opacity: 1;
+    }
+    .er-glow:hover .er-glow-label,
+    .er-glow:focus-visible .er-glow-label {
+        color: #fff4d1;
+        text-shadow: 0 0 10px rgba(255, 220, 140, 0.45);
+    }
+    .er-glow:active {
+        transform: translateY(1px);
+    }
+    .er-glow.er-light {
+        color: #3b2a0c;
+        border-color: rgba(122, 92, 34, 0.45);
+    }
+    .er-glow.er-light .er-glow-label {
+        color: rgba(0, 0, 0, 0.8);
+    }
+    .er-glow.er-light:hover,
+    .er-glow.er-light:focus-visible {
+        color: #1f1504;
+        border-color: #8a6a2c;
+        box-shadow: 0 0 14px rgba(160, 120, 40, 0.25);
+    }
+    .er-glow.er-light:hover .er-glow-label,
+    .er-glow.er-light:focus-visible .er-glow-label {
+        color: #1f1504;
+        text-shadow: none;
+    }
+    .er-glow.er-light::before {
+        background: radial-gradient(60% 130% at 50% 50%, rgba(160, 120, 40, 0.16), transparent 72%);
+    }
+
     .er-button.er-light {
         background: rgba(255, 250, 236, 0.75);
         border-color: rgba(122, 92, 34, 0.6);
@@ -264,42 +329,128 @@ html {
         text-shadow: none;
     }
 
-    /* Home menu buttons: a warm highlight swells behind the hovered option. */
+    /* ── Home: title menu ────────────────────────────────────────────────
+       Serif capitals straight on the scene, no boxes. The selected option
+       (hovered, focused, or the primary one while nothing else is) sits in
+       a wide band of warm light that fades out towards both ends, with faint
+       gold hairlines along its edges, like a game's title menu. */
+    .er-menu {
+        isolation: isolate;
+    }
+    /* A soft dark haze behind the whole menu keeps the text readable over
+       the bright parts of the scene. */
+    .er-menu::before {
+        content: "";
+        position: absolute;
+        inset: -2.5rem -30%;
+        z-index: -1;
+        background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.3) 55%, transparent 100%);
+        pointer-events: none;
+    }
     .er-menu-button {
         position: relative;
-        transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: center;
+        padding: 0.4rem 0.5rem 0.45rem;
+        background: none;
+        border: 0;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
     }
-
+    .er-menu-button:focus {
+        outline: none;
+    }
+    /* Phones: a little extra room above the theme option for its hint,
+       which sits over the label's corner there. */
+    .er-menu-button-hinted {
+        margin-top: 0.85rem;
+    }
+    @media (min-width: 640px) {
+        .er-menu-button-hinted {
+            margin-top: 0;
+        }
+    }
+    /* The band of light. Wider than the menu, so its ends melt into the scene. */
     .er-menu-button::before {
         content: "";
         position: absolute;
-        inset: 0;
-        background: radial-gradient(50% 140% at 50% 50%, rgba(226, 196, 126, 0.32), rgba(226, 196, 126, 0.06) 55%, transparent 80%);
+        inset: -0.3rem -45%;
+        z-index: -1;
+        background:
+            radial-gradient(50% 50% at 50% 50%, rgba(255, 228, 168, 0.5), rgba(210, 160, 84, 0.34) 30%, rgba(150, 104, 44, 0.16) 60%, transparent 100%),
+            linear-gradient(90deg, transparent 4%, rgba(226, 186, 110, 0.3) 30%, rgba(255, 228, 170, 0.5) 50%, rgba(226, 186, 110, 0.3) 70%, transparent 96%) top / 100% 1px no-repeat,
+            linear-gradient(90deg, transparent 4%, rgba(226, 186, 110, 0.3) 30%, rgba(255, 228, 170, 0.5) 50%, rgba(226, 186, 110, 0.3) 70%, transparent 96%) bottom / 100% 1px no-repeat;
         opacity: 0;
-        transition: opacity 0.35s ease;
+        transform: scaleX(0.7);
+        transition: opacity 0.22s ease-out, transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
         pointer-events: none;
     }
-
-    .er-menu-button > span {
+    .er-menu-label {
         position: relative;
-        transition: color 0.3s ease, text-shadow 0.3s ease;
+        font-size: 1.35rem;
+        font-weight: 500;
+        line-height: 1.2;
+        letter-spacing: 0.035em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        color: rgba(222, 214, 190, 0.8);
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+        transition: color 0.22s ease-out, text-shadow 0.22s ease-out;
     }
-
-    .er-menu-button:hover,
-    .er-menu-button:focus-visible {
-        border-color: #b39a5e;
-        box-shadow: 0 0 7px 1px rgba(179, 154, 94, 0.6);
+    .er-menu-label-ar {
+        font-size: 1.3rem;
+        letter-spacing: 0;
     }
-
+    @media (min-width: 640px) {
+        .er-menu-label {
+            font-size: 1.6rem;
+        }
+        .er-menu-label-ar {
+            font-size: 1.45rem;
+        }
+    }
     .er-menu-button:hover::before,
     .er-menu-button:focus-visible::before {
         opacity: 1;
+        transform: scaleX(1);
     }
-
-    .er-menu-button:hover > span,
-    .er-menu-button:focus-visible > span {
-        color: #f1e3b4;
-        text-shadow: 0 0 8px rgba(255, 214, 140, 0.5);
+    .er-menu-button:hover .er-menu-label,
+    .er-menu-button:focus-visible .er-menu-label {
+        color: #f6eed6;
+        text-shadow: 0 0 10px rgba(255, 220, 150, 0.45), 0 1px 3px rgba(0, 0, 0, 0.8);
+    }
+    /* With nothing hovered or focused, the primary option stays selected.
+       Kept as separate rules: a browser without :has() drops only these. */
+    .er-menu:not(:hover):not(:has(:focus-visible)) .er-menu-button[data-primary]::before {
+        opacity: 1;
+        transform: scaleX(1);
+    }
+    .er-menu:not(:hover):not(:has(:focus-visible)) .er-menu-button[data-primary] .er-menu-label {
+        color: #f6eed6;
+        text-shadow: 0 0 10px rgba(255, 220, 150, 0.45), 0 1px 3px rgba(0, 0, 0, 0.8);
+    }
+    /* While the pointer (or keyboard focus) rests on an option, its band of
+       light pulses: it flares brighter and fades back, over and over. It
+       starts once the band has swelled in. */
+    .er-menu-button:hover::before,
+    .er-menu-button:focus-visible::before {
+        animation: er-menu-pulse 1.5s ease-in-out 0.3s infinite;
+    }
+    @keyframes er-menu-pulse {
+        0%, 100% { opacity: 1; filter: brightness(1); }
+        50% { opacity: 0.4; filter: brightness(1.5); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .er-menu-button::before {
+            transform: none;
+            transition: opacity 0.15s linear;
+        }
+        .er-menu-button:hover::before,
+        .er-menu-button:focus-visible::before {
+            animation: none;
+        }
     }
 
     /* Drifting embers (decorative, GPU-only: transform and opacity). */
@@ -355,41 +506,34 @@ html {
         mask-image: linear-gradient(to bottom, #000 calc(100% - 2.25rem), transparent);
     }
 
-    /* ── Home: hint tag on the theme button ──────────────────────────────
-       A small gilded tag pinned to the button's top corner, bobbing gently
-       with a twinkling star; it fades away once the switch is tried. */
+    /* ── Home: hint on the theme option ──────────────────────────────────
+       No box: a small italic note pinned to the top-right corner of the
+       option's label, tilted up like a margin annotation, with a twinkling
+       star touching the corner so it reads as belonging to this option.
+       A glint sweeps across the words now and then. It brightens with its
+       option and fades once the switch has been tried.
+       Phones: right-aligned just above the label's corner (no room beside
+       it). Wider screens: starting at the corner and running to the right. */
     .theme-hint {
         position: absolute;
-        top: 0;
-        right: 0.6rem;
-        z-index: 1;
-        display: inline-flex;
+        bottom: calc(100% - 0.02rem);
+        right: -0.4rem;
+        display: flex;
         align-items: center;
-        gap: 0.35rem;
-        padding: 0.12rem 0.55rem 0.15rem;
-        font-size: 0.8rem;
+        gap: 0.3rem;
+        font-size: 0.78rem;
+        font-weight: 400;
         font-style: italic;
         line-height: 1.2;
-        letter-spacing: 0.02em;
+        letter-spacing: 0.03em;
+        text-transform: none;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
         white-space: nowrap;
-        color: #f3dfa6;
-        background: linear-gradient(180deg, rgba(34, 28, 16, 0.96), rgba(12, 10, 7, 0.96));
-        border: 1px solid rgba(217, 182, 106, 0.75);
-        border-radius: 2px;
-        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), 0 0 14px rgba(226, 190, 110, 0.35);
+        opacity: 0.9;
+        transform: rotate(-2.5deg);
+        transform-origin: right bottom;
         pointer-events: none;
-        transform: translateY(-62%);
-        animation: theme-hint-bob 2.6s ease-in-out infinite;
         transition: opacity 0.4s ease;
-    }
-    .theme-hint-rtl {
-        right: auto;
-        left: 0.6rem;
-        font-style: normal;
-        font-size: 0.78rem;
-    }
-    .theme-hint-gone {
-        opacity: 0;
     }
     .theme-hint-spark {
         font-style: normal;
@@ -398,16 +542,54 @@ html {
         text-shadow: 0 0 8px rgba(255, 220, 140, 0.9);
         animation: theme-hint-twinkle 1.6s ease-in-out infinite;
     }
-    @keyframes theme-hint-bob {
-        0%, 100% { transform: translateY(-62%); }
-        50% { transform: translateY(-78%); }
+    .theme-hint-text {
+        background: linear-gradient(100deg, #d6b56e 0%, #d6b56e 42%, #fff4d6 50%, #d6b56e 58%, #d6b56e 100%);
+        background-size: 250% 100%;
+        background-position: 100% 0;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: theme-hint-glint 4s ease-in-out 1.5s infinite;
+    }
+    @media (min-width: 640px) {
+        .theme-hint {
+            bottom: calc(100% - 0.5rem);
+            right: auto;
+            left: calc(100% - 0.35rem);
+            font-size: 0.92rem;
+            transform-origin: left bottom;
+        }
+        /* Arabic page: mirrored onto the top-left corner. */
+        .theme-hint-rtl {
+            left: auto;
+            right: calc(100% - 0.35rem);
+            flex-direction: row-reverse;
+            transform: rotate(2.5deg);
+            transform-origin: right bottom;
+        }
+    }
+    .theme-hint-rtl {
+        font-style: normal;
+        letter-spacing: 0;
+    }
+    .er-menu-button:hover .theme-hint,
+    .er-menu-button:focus-visible .theme-hint {
+        opacity: 1;
+    }
+    .theme-hint-gone,
+    .er-menu-button:hover .theme-hint-gone {
+        opacity: 0;
+    }
+    @keyframes theme-hint-glint {
+        0% { background-position: 100% 0; }
+        45%, 100% { background-position: 0% 0; }
     }
     @keyframes theme-hint-twinkle {
         0%, 100% { opacity: 0.55; transform: scale(0.85) rotate(0deg); }
         50% { opacity: 1; transform: scale(1.15) rotate(45deg); }
     }
     @media (prefers-reduced-motion: reduce) {
-        .theme-hint,
+        .theme-hint-text,
         .theme-hint-spark {
             animation: none;
         }
@@ -531,6 +713,19 @@ html {
         opacity: 0.3;
         cursor: default;
     }
+    /* Larger diamonds either side of the certificate. */
+    .exp-rail-btn.cert-arrow {
+        width: 2.75rem;
+        height: 2.75rem;
+        font-size: 1.1rem;
+    }
+    @media (min-width: 768px) {
+        .exp-rail-btn.cert-arrow {
+            width: 3.5rem;
+            height: 3.5rem;
+            font-size: 1.4rem;
+        }
+    }
     .exp-rail-hint {
         display: flex;
         align-items: center;
@@ -596,7 +791,7 @@ html {
     /* Category tabs and the shoulder-button style switches. */
     .inv-tab {
         position: relative;
-        padding: 0.4rem 0.6rem 0.7rem;
+        padding: 0.5rem 0.6rem;
         color: rgba(200, 190, 160, 0.5);
         transition: color 0.2s, filter 0.2s;
     }
@@ -606,17 +801,6 @@ html {
     .inv-tab[aria-pressed="true"] {
         color: #efe7cf;
         filter: drop-shadow(0 0 8px rgba(255, 240, 205, 0.45));
-    }
-    .inv-tab[aria-pressed="true"]::after {
-        content: "";
-        position: absolute;
-        left: 50%;
-        bottom: 0.05rem;
-        width: 9px;
-        height: 9px;
-        border-right: 1.5px solid #d9cfb2;
-        border-bottom: 1.5px solid #d9cfb2;
-        transform: translateX(-50%) rotate(45deg);
     }
     .inv-bumper {
         min-width: 2.4rem;

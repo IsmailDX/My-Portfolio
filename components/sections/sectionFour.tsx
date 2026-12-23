@@ -96,7 +96,7 @@ const SectionFour = ({ language, colorMode, experience }: Props) => {
                   experience={exp}
                   colorMode={colorMode}
                   // Character art cycles through body1..body5 by display order.
-                  body={((exp.order ?? index) % BODY_IMAGES) + 1}
+                  body={(index % BODY_IMAGES) + 1}
                 />
               </SwiperSlide>
             ))}

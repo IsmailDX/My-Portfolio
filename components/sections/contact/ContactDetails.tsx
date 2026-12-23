@@ -110,10 +110,13 @@ const ContactDetails = ({ colorMode, language }: Props) => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={name}
-                className={`group ${tile} h-12 gap-2 px-2 text-sm`}
+                // Lights up like the form's Submit button (.er-glow).
+                className={`er-glow ${dark ? "" : "er-light"} flex items-center justify-center rounded-lg border backdrop-blur-lg ${
+                  dark ? "bg-black/30" : "bg-white/50"
+                } h-12 gap-2 px-2 text-sm`}
               >
                 <Icon aria-hidden="true" className="w-5 h-5" />
-                <span className={`hidden sm:inline ${dark ? "text-white/80" : "text-black/80"}`}>
+                <span className="er-glow-label hidden sm:inline">
                   {name}
                 </span>
               </a>
