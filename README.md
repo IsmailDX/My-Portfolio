@@ -2,8 +2,8 @@
 
 Bilingual (English / Arabic) portfolio built with **Next.js 14 (App Router)**, **Tailwind CSS** and **Sanity** as the CMS. The Sanity Studio is embedded at [`/admin`](http://localhost:3000/admin). For it to work on a new domain, add that domain under sanity.io/manage → API → CORS origins with **Allow credentials** on.
 
-Live: https://ismaildx.com (Cloudflare Workers; `www.ismaildx.com` and the old
-`ismail-portfolio.prop-exit.workers.dev` address redirect there)
+Live: https://ismaildx.com (Cloudflare Workers; `www.ismaildx.com` and the
+`ismail-portfolio.ismaildx.workers.dev` address redirect there)
 
 ## Getting started
 

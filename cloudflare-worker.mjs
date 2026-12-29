@@ -13,13 +13,13 @@ import nextWorker from "./.open-next/worker.js";
 const MEDIA_PATH = /^\/(videos|audio)\//;
 
 // One public address, so search engines don't index the site twice: the
-// www name and the old workers.dev address send pages to ismaildx.com.
-// /api stays reachable on them, so webhooks and form posts aimed at the old
+// www name and the workers.dev address send pages to ismaildx.com.
+// /api stays reachable on them, so webhooks and form posts aimed at either
 // address keep working. Version preview URLs are left alone.
 const CANONICAL_ORIGIN = "https://ismaildx.com";
 const REDIRECT_HOSTS = new Set([
   "www.ismaildx.com",
-  "ismail-portfolio.prop-exit.workers.dev",
+  "ismail-portfolio.ismaildx.workers.dev",
 ]);
 
 function canonicalRedirect(request, url) {
