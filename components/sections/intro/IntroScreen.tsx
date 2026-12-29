@@ -157,7 +157,7 @@ const IntroScreen = ({ heading, body, education, background, video, language, co
           <PsGlyph shape="triangle" />
           <span>:{t.cv}</span>
         </a>
-        <a href="#skills" className="er-intro-prompt">
+        <a href="#experience" className="er-intro-prompt">
           <PsGlyph shape="cross" />
           <span>:{t.next}</span>
         </a>

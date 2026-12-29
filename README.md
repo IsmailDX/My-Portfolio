@@ -105,9 +105,10 @@ The sidebar follows the story page from top to bottom. Every page holds **Englis
 - **Story hero**: background video, your photo (per theme) and the "My Story" title artwork (per language).
 - **Introduction**: heading and text, plus the background video and artwork, all on one page.
 - **Education**: one entry per degree, with the graduation month. The site shows them oldest first.
-- **Technical skills**: one list per category; drag cards into order. **Background image** is the section's background.
 - **Experience**: one entry per job, with real start and end months (or "I still work here") and an employment type. The site writes the dates in each language and lists jobs newest first.
-- **Certificates** and **Projects**: drag them into the order the site shows.
+- **Projects**: drag them into the order the site shows. The page shows the first 8; the rest stay in the Studio.
+- **Technical skills**: one list per category; drag cards into order. **Background image** is the section's background.
+- **Certificates**: drag them into the order the site shows.
 - **Contact & CV**: the CV (PDF) behind "Download CV", "Skip to CV" and the stable link `/cv`, and the contact background video. `public/Ismail-Hussein-CV.pdf` is only the fallback when no CV is uploaded.
 
 Section pages are single documents: they can't be created, duplicated or deleted by accident.

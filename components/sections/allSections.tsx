@@ -145,6 +145,19 @@ const AllSections = ({ data, language }: Props) => {
             introReady={ready}
             onTitleArtLoad={handleTitleArtLoad}
           />
+          {/* Work first: experience, then the projects behind it, then the
+              skills and certificates that back it up. The Studio sidebar
+              (sanity/structure.ts) follows the same order. */}
+          <SectionFour
+            language={language}
+            colorMode={colorMode}
+            experience={data.experience}
+          />
+          <SectionSix
+            language={language}
+            colorMode={colorMode}
+            projects={data.projects}
+          />
           <SectionThree
             background={data.skillsBackground?.[colorMode]}
             language={language}
@@ -153,20 +166,10 @@ const AllSections = ({ data, language }: Props) => {
             experience={data.experience}
             projects={data.projects}
           />
-          <SectionFour
-            language={language}
-            colorMode={colorMode}
-            experience={data.experience}
-          />
           <SectionFive
             language={language}
             colorMode={colorMode}
             certificates={data.certificates}
-          />
-          <SectionSix
-            language={language}
-            colorMode={colorMode}
-            projects={data.projects}
           />
           <SectionSeven
             language={language}

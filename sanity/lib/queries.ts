@@ -12,6 +12,9 @@ const image = (field: string) => groq`{${imageFields(field)}}`;
 // translation is still empty.
 const t = (field: string) => groq`coalesce(${field}[$language], ${field}.en)`;
 
+// The page shows this many projects: the first ones in the Studio's list.
+export const MAX_PROJECTS = 8;
+
 // Everything the story page needs, in a single request, already in the
 // requested language. Dates are formatted afterwards (see fetch.ts).
 export const storyPageQuery = groq`{
@@ -56,7 +59,7 @@ export const storyPageQuery = groq`{
     "name": ${t("title")},
     ${imageFields("image")}
   },
-  "projects": *[_type == "projects" && defined(title)] | order(orderRank asc){
+  "projects": *[_type == "projects" && defined(title)] | order(orderRank asc)[0...${MAX_PROJECTS}]{
     _id,
     "projectTitle": ${t("title")},
     "description": ${t("summary")},

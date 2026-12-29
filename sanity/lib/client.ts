@@ -8,6 +8,9 @@ export const client = createClient({
   projectId,
   dataset,
   apiVersion,
-  useCdn: true,
+  // Not Sanity's API CDN: right after a publish it can briefly serve the old
+  // answer, which the refreshed page would then keep until its next refresh.
+  // The site caches these lookups itself, so they rarely reach Sanity.
+  useCdn: false,
   perspective: "published",
 });

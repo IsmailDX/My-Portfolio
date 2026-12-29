@@ -45,6 +45,29 @@ export const structure: StructureResolver = (S, context) => {
         ),
 
       S.listItem()
+        .id("experience")
+        .title("Experience")
+        .icon(CaseIcon)
+        .child(
+          S.documentTypeList("experience")
+            .title("Experience")
+            // Newest first, as on the site.
+            .filter('_type == "experience" && defined(title)')
+            .defaultOrdering([{ field: "startDate", direction: "desc" }])
+        ),
+
+      orderableDocumentListDeskItem({
+        type: "projects",
+        id: "projects",
+        title: "Projects (the site shows the first 8)",
+        icon: RocketIcon,
+        filter: "defined(title)",
+        S,
+        context,
+      }),
+      S.documentTypeListItem("tool").title("Project tools").icon(WrenchIcon),
+
+      S.listItem()
         .id("skills")
         .title("Technical skills")
         .icon(StarIcon)
@@ -70,18 +93,6 @@ export const structure: StructureResolver = (S, context) => {
             ])
         ),
 
-      S.listItem()
-        .id("experience")
-        .title("Experience")
-        .icon(CaseIcon)
-        .child(
-          S.documentTypeList("experience")
-            .title("Experience")
-            // Newest first, as on the site.
-            .filter('_type == "experience" && defined(title)')
-            .defaultOrdering([{ field: "startDate", direction: "desc" }])
-        ),
-
       orderableDocumentListDeskItem({
         type: "certificate",
         id: "certificates",
@@ -90,17 +101,6 @@ export const structure: StructureResolver = (S, context) => {
         S,
         context,
       }),
-
-      orderableDocumentListDeskItem({
-        type: "projects",
-        id: "projects",
-        title: "Projects",
-        icon: RocketIcon,
-        filter: "defined(title)",
-        S,
-        context,
-      }),
-      S.documentTypeListItem("tool").title("Project tools").icon(WrenchIcon),
 
       S.divider(),
       section("contactSection", "Contact & CV", EnvelopeIcon),

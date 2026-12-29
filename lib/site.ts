@@ -49,7 +49,7 @@ export const siteGraph = () => [
     sameAs: SOCIAL_PROFILES.filter((p) => p.label !== "Instagram").map((p) => p.href),
     alumniOf: {
       "@type": "CollegeOrUniversity",
-      name: "University of Wollongong in Dubai",
+      name: "University of Wollongong",
     },
     knowsAbout: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Python", "Data analysis"],
   },

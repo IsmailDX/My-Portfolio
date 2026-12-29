@@ -30,6 +30,7 @@ const SectionFour = ({ language, colorMode, experience }: Props) => {
 
   return (
     <section
+      id="experience"
       data-defer-bg
       className={`${
         colorMode === "dark" ? "bg-parallax2" : "bg-white"
