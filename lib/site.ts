@@ -15,6 +15,9 @@ export const CONTACT_EMAIL = "ismaildxx@gmail.com";
 
 export const PERSON = {
   name: "Ismail Hussein",
+  /** The handle people search for. Google only shows the site for it if the
+   * pages say it, so it is in the titles, descriptions and site data. */
+  handle: "IsmailDX",
   jobTitle: "Software Engineer",
 };
 
@@ -43,6 +46,7 @@ export const siteGraph = () => [
     "@type": "Person",
     "@id": personId,
     name: PERSON.name,
+    alternateName: [PERSON.handle, "إسماعيل حسين"],
     jobTitle: PERSON.jobTitle,
     url: SITE_URL,
     image: `${SITE_URL}${OG_IMAGE.url}`,
@@ -57,7 +61,8 @@ export const siteGraph = () => [
     "@type": "WebSite",
     "@id": websiteId,
     url: SITE_URL,
-    name: `${PERSON.name} — Portfolio`,
+    name: PERSON.handle,
+    alternateName: [`${PERSON.name} — Portfolio`, "ismaildx.com"],
     inLanguage: ["en", "ar"],
     author: { "@id": personId },
   },

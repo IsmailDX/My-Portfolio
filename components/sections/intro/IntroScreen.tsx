@@ -28,14 +28,15 @@ const CV_PATH = "/cv";
 const copy = {
   en: {
     name: "Ismail Hussein",
-    role: "Software Developer",
+    // Non-breaking spaces: on phones it wraps between the two parts.
+    role: "Full-Stack Developer · Golden\u00a0Visa\u00a0Holder",
     education: "Education",
-    cv: "Download CV",
+    cv: "View CV",
     next: "Continue",
   },
   ar: {
     name: "إسماعيل حسين",
-    role: "مبرمج تطبيقات",
+    role: "مطوّر ويب متكامل · حاصل\u00a0على\u00a0الإقامة\u00a0الذهبية",
     education: "التعليم",
     cv: "السيرة الذاتية",
     next: "متابعة",
@@ -148,10 +149,7 @@ const IntroScreen = ({ heading, body, education, background, video, language, co
           href={CV_PATH}
           target="_blank"
           rel="noopener noreferrer"
-          download="Ismail-Hussein-CV.pdf"
-          onClick={() =>
-            trackEvent("file_download", { file_name: "Ismail-Hussein-CV.pdf", link_url: CV_PATH })
-          }
+          onClick={() => trackEvent("cv_view", { link_url: CV_PATH })}
           className="er-intro-prompt"
         >
           <PsGlyph shape="triangle" />

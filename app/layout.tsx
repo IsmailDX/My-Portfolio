@@ -6,9 +6,9 @@ import { OG_IMAGE, SITE_URL } from "@/lib/site";
 import Analytics from "@/components/shared/Analytics";
 import SoundSetup from "@/components/shared/SoundSetup";
 
-const title = "Ismail Hussein — Software Engineer Portfolio";
+const title = "IsmailDX — Ismail Hussein, Software Engineer Portfolio";
 const description =
-  "Portfolio of Ismail Hussein, a software engineer in the UAE building fast, polished web apps with Next.js, React and TypeScript. Start the journey through his story, skills and projects.";
+  "IsmailDX is the portfolio of Ismail Hussein, a software engineer in the UAE building fast, polished web apps with Next.js, React and TypeScript. Start the journey through his story, skills and projects.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -21,6 +21,8 @@ export const metadata: Metadata = {
   authors: [{ name: "Ismail Hussein", url: SITE_URL }],
   creator: "Ismail Hussein",
   keywords: [
+    "IsmailDX",
+    "ismaildx",
     "Ismail Hussein",
     "software engineer",
     "web developer",
@@ -32,7 +34,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     type: "website",
-    siteName: "Ismail Hussein",
+    siteName: "IsmailDX",
     title,
     description,
     url: "/",

@@ -75,5 +75,5 @@ export const storyPageQuery = groq`{
   }
 }`;
 
-// The CV behind "Download CV", "Skip to CV" and /cv.
+// The CV behind "View CV", "Skip to CV" and /cv.
 export const cvQuery = groq`*[_id == "contactSection"][0].cv.asset->{url, originalFilename}`;

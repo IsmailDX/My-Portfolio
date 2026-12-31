@@ -23,14 +23,14 @@ const text = {
     intro: "Prefer to reach out directly? Email or call me, or take my CV with you.",
     email: "Email",
     phone: "Phone",
-    cv: "Download CV",
+    cv: "View CV",
     elsewhere: "Find me on",
   },
   ar: {
     intro: "تفضّل التواصل مباشرة؟ راسلني أو اتصل بي، أو حمّل سيرتي الذاتية.",
     email: "البريد الإلكتروني",
     phone: "الهاتف",
-    cv: "تحميل السيرة الذاتية",
+    cv: "عرض السيرة الذاتية",
     elsewhere: "تجدني على",
   },
 } as const;
@@ -90,11 +90,8 @@ const ContactDetails = ({ colorMode, language }: Props) => {
         href={CV_PATH}
         target="_blank"
         rel="noopener noreferrer"
-        download="Ismail-Hussein-CV.pdf"
-        // GA4's standard download event, so it shows in its reports.
-        onClick={() =>
-          trackEvent("file_download", { file_name: "Ismail-Hussein-CV.pdf", link_url: CV_PATH })
-        }
+        // Opens in the browser's PDF viewer, which has its own download button.
+        onClick={() => trackEvent("cv_view", { link_url: CV_PATH })}
         className={`er-button w-full ${dark ? "" : "er-light"} ${isArabic ? "arabic" : ""}`}
       >
         {t.cv}

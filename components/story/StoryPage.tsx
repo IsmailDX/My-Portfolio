@@ -7,14 +7,14 @@ import type { Language } from "@/lib/preferences";
 
 const copy = {
   en: {
-    title: "Ismail's Story — Software Engineer Portfolio",
+    title: "Ismail Hussein's Story — IsmailDX, Software Engineer",
     description:
-      "Meet Ismail Hussein, a software engineer in the UAE building fast, polished web apps with Next.js, React and TypeScript. Explore his education, skills, experience, certificates and projects.",
+      "Meet Ismail Hussein (IsmailDX), a software engineer in the UAE building fast, polished web apps with Next.js, React and TypeScript. Explore his education, skills, experience, certificates and projects.",
   },
   ar: {
-    title: "قصة إسماعيل — مهندس برمجيات",
+    title: "قصة إسماعيل حسين — IsmailDX، مهندس برمجيات",
     description:
-      "تعرّف على إسماعيل حسين، مهندس برمجيات في الإمارات يبني تطبيقات ويب سريعة ومتقنة باستخدام Next.js وReact وTypeScript. اكتشف تعليمه ومهاراته وخبراته وشهاداته ومشاريعه.",
+      "تعرّف على إسماعيل حسين (IsmailDX)، مهندس برمجيات في الإمارات يبني تطبيقات ويب سريعة ومتقنة باستخدام Next.js وReact وTypeScript. اكتشف تعليمه ومهاراته وخبراته وشهاداته ومشاريعه.",
   },
 } as const;
 
@@ -37,7 +37,7 @@ export function storyMetadata(language: Language): Metadata {
       type: "profile",
       firstName: "Ismail",
       lastName: "Hussein",
-      siteName: "Ismail Hussein",
+      siteName: "IsmailDX",
       title,
       description,
       url: path,

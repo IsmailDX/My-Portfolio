@@ -109,7 +109,7 @@ export const contactSection = defineType({
       title: "CV (PDF)",
       type: "file",
       description:
-        "Behind “Download CV” and “Skip to CV”. Upload a new PDF and publish: the site switches to it within seconds. Visitors get it as “Ismail-Hussein-CV.pdf”, and the link /cv always points to the latest one.",
+        "Behind “View CV” and “Skip to CV”, which open it in a new tab. Upload a new PDF and publish: the site switches to it within seconds. Visitors get it as “Ismail-Hussein-CV.pdf”, and the link /cv always points to the latest one.",
       options: { accept: "application/pdf" },
       validation: (rule) =>
         rule.custom((value) => {

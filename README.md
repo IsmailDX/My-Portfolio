@@ -109,7 +109,7 @@ The sidebar follows the story page from top to bottom. Every page holds **Englis
 - **Projects**: drag them into the order the site shows. The page shows the first 8; the rest stay in the Studio.
 - **Technical skills**: one list per category; drag cards into order. **Background image** is the section's background.
 - **Certificates**: drag them into the order the site shows.
-- **Contact & CV**: the CV (PDF) behind "Download CV", "Skip to CV" and the stable link `/cv`, and the contact background video. `public/Ismail-Hussein-CV.pdf` is only the fallback when no CV is uploaded.
+- **Contact & CV**: the CV (PDF) behind "View CV", "Skip to CV" and the stable link `/cv`, which open it in a new tab, and the contact background video. `public/Ismail-Hussein-CV.pdf` is only the fallback when no CV is uploaded.
 
 Section pages are single documents: they can't be created, duplicated or deleted by accident.
 

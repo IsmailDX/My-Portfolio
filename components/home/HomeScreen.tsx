@@ -136,7 +136,7 @@ export default function HomeScreen() {
         />
       )}
 
-      <h1 className="sr-only">Ismail Hussein — Software Developer</h1>
+      <h1 className="sr-only">Ismail Hussein (IsmailDX) — Full-Stack Developer</h1>
 
       <div
         className="w-full h-full absolute flex justify-center"
